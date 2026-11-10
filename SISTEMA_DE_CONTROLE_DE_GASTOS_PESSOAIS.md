@@ -337,9 +337,11 @@ controle-gastos-pessoais/
 │   ├── components/
 │   │   ├── layout/
 │   │   │   ├── AppLayout.tsx        (Sidebar + Header + <Outlet>)
+│   │   │   ├── AuthLayout.tsx       (telas de login/cadastro)
 │   │   │   ├── Sidebar.tsx
 │   │   │   ├── MobileNav.tsx        (navegação no celular)
-│   │   │   └── Header.tsx
+│   │   │   ├── Header.tsx
+│   │   │   └── navItems.ts          (itens do menu)
 │   │   ├── ui/
 │   │   │   ├── Button.tsx
 │   │   │   ├── Input.tsx
@@ -366,10 +368,13 @@ controle-gastos-pessoais/
 │   │   ├── Budgets.tsx
 │   │   ├── Goals.tsx
 │   │   ├── Profile.tsx
+│   │   ├── ComingSoon.tsx           (provisória para módulos futuros)
 │   │   └── NotFound.tsx
 │   │
 │   ├── services/
 │   │   ├── supabase.ts
+│   │   ├── authService.ts
+│   │   ├── profileService.ts
 │   │   ├── transactionService.ts
 │   │   ├── categoryService.ts
 │   │   ├── budgetService.ts
@@ -378,12 +383,15 @@ controle-gastos-pessoais/
 │   │
 │   ├── hooks/
 │   │   ├── useAuth.ts
+│   │   ├── useToast.ts
 │   │   ├── useTransactions.ts
 │   │   └── useCategories.ts
 │   │
 │   ├── contexts/
-│   │   ├── AuthContext.tsx
-│   │   └── ToastContext.tsx         (mensagens de sucesso e erro)
+│   │   ├── AuthContext.ts           (createContext + tipo)
+│   │   ├── AuthProvider.tsx         (sessão + perfil)
+│   │   ├── ToastContext.ts
+│   │   └── ToastProvider.tsx        (mensagens de sucesso e erro)
 │   │
 │   ├── types/
 │   │   └── index.ts
@@ -393,6 +401,7 @@ controle-gastos-pessoais/
 │   │   ├── currency.ts
 │   │   ├── date.ts
 │   │   ├── errors.ts                (erros do Supabase → PT-BR)
+│   │   ├── validation.ts            (e-mail e senha)
 │   │   ├── export.ts                (CSV e PDF)
 │   │   └── *.test.ts                (testes com Vitest)
 │   │
@@ -898,7 +907,7 @@ O projeto é construído em etapas revisadas; cada etapa termina com build, lint
 |---|---|---|
 |1|Ambiente (Vite, Tailwind, Supabase client), schema do banco (001), tipos e utils|Concluída|
 |1.5|Ajustes de base: git, migração 002 (RPCs de totais, orçamento só em despesa, metas protegidas, `user_id` default), `vercel.json`, Vitest, documentação|Concluída|
-|2|Autenticação (cadastro, login, logout, recuperação de senha, rotas protegidas) + layout (sidebar, navegação mobile, toasts, perfil)|Próxima|
+|2|Autenticação (cadastro, login, logout, recuperação de senha, rotas protegidas) + layout (sidebar, navegação mobile, toasts, perfil)|Concluída (aguardando teste manual de login)|
 |3|CRUD de categorias e de lançamentos, com filtros, ordenação e paginação na consulta|Pendente|
 |4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Pendente|
 |5|Relatórios + exportação CSV/PDF|Pendente|
@@ -951,6 +960,6 @@ A combinação de React, TypeScript, Supabase e PostgreSQL permite construir uma
 
 **Descrição sugerida:** Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação, operações CRUD, dashboard interativo, relatórios e gráficos dinâmicos.
 
-**Status:** Etapas 1 e 1.5 concluídas (estrutura, banco de dados, utils testados).
+**Status:** Etapas 1, 1.5 e 2 concluídas (estrutura, banco de dados, autenticação e layout).
 
-**Próximo passo:** Etapa 2, autenticação e layout principal.
+**Próximo passo:** Etapa 3, CRUD de categorias e lançamentos.

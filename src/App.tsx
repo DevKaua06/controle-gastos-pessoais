@@ -1,18 +1,50 @@
-import { Wallet } from 'lucide-react'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { AppLayout } from './components/layout/AppLayout'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { PublicRoute } from './components/PublicRoute'
+import ComingSoon from './pages/ComingSoon'
+import Dashboard from './pages/Dashboard'
+import ForgotPassword from './pages/ForgotPassword'
+import Login from './pages/Login'
+import NotFound from './pages/NotFound'
+import Profile from './pages/Profile'
+import Register from './pages/Register'
+import ResetPassword from './pages/ResetPassword'
+import { RESET_PASSWORD_PATH } from './services/authService'
 
-// Tela provisória da Etapa 1. Será substituída pelas rotas na Etapa 2.
+const router = createBrowserRouter([
+  {
+    // Somente para quem NÃO está logado.
+    element: <PublicRoute />,
+    children: [
+      { path: '/entrar', element: <Login /> },
+      { path: '/cadastro', element: <Register /> },
+      { path: '/esqueci-senha', element: <ForgotPassword /> },
+    ],
+  },
+  // Acessível com a sessão temporária criada pelo link de recuperação.
+  { path: RESET_PASSWORD_PATH, element: <ResetPassword /> },
+  {
+    // Somente para quem está logado.
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <Dashboard /> },
+          { path: '/lancamentos', element: <ComingSoon feature="Lançamentos" /> },
+          { path: '/categorias', element: <ComingSoon feature="Categorias" /> },
+          { path: '/relatorios', element: <ComingSoon feature="Relatórios" /> },
+          { path: '/orcamentos', element: <ComingSoon feature="Orçamentos" /> },
+          { path: '/metas', element: <ComingSoon feature="Metas" /> },
+          { path: '/perfil', element: <Profile /> },
+          { path: '*', element: <NotFound /> },
+        ],
+      },
+    ],
+  },
+])
+
 export default function App() {
-  return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-primary text-white">
-          <Wallet className="size-6" />
-        </div>
-        <h1 className="text-xl font-semibold">Controle de Gastos Pessoais</h1>
-        <p className="mt-2 text-sm text-muted">
-          Estrutura inicial configurada. Próxima etapa: autenticação e layout.
-        </p>
-      </div>
-    </main>
-  )
+  return <RouterProvider router={router} />
 }

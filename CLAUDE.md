@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Controle de Gastos Pessoais: a personal finance web app (React + TypeScript on Vite, Tailwind CSS v4, Supabase for Auth + PostgreSQL, Recharts for charts, deployed on Vercel). All UI text, error messages, and code comments are in Brazilian Portuguese; identifiers are in English.
 
-The project is being built in reviewed stages, one git commit per stage. Done: stage 1 (scaffold, schema 001, types, utils) and stage 1.5 (migration 002, `vercel.json`, Vitest tests for utils, spec rewrite). `src/App.tsx` is still a placeholder and `components/`, `pages/`, `hooks/`, `contexts/` do not exist yet. Planned order: 2 auth + layout → 3 categories/transactions CRUD with filters → 4 dashboard + charts → 5 reports + CSV/PDF export (jsPDF + jspdf-autotable) → 6 budgets + goals → 7 tests + publish. The stage table is §20 of `SISTEMA_DE_CONTROLE_DE_GASTOS_PESSOAIS.md` (the spec) — update its status column when a stage is finished.
+The project is being built in reviewed stages, one git commit per stage. Done: stage 1 (scaffold, schema 001, types, utils), stage 1.5 (migration 002, `vercel.json`, Vitest, spec rewrite) and stage 2 (auth, routing, layout, toasts, profile). Modules of later stages are routed to `pages/ComingSoon.tsx` until built. Remaining order: 3 categories/transactions CRUD with filters → 4 dashboard + charts → 5 reports + CSV/PDF export (jsPDF + jspdf-autotable) → 6 budgets + goals → 7 tests + publish. The stage table is §20 of `SISTEMA_DE_CONTROLE_DE_GASTOS_PESSOAIS.md` (the spec) — update its status column when a stage is finished.
 
 ## Commands
 
@@ -29,6 +29,14 @@ Requires a `.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.e
 There is no custom backend. The browser talks directly to Supabase through `src/services/supabase.ts`, and **the database is the security boundary**: every table has Row Level Security restricting rows to `auth.uid()`. Frontend validation is for UX only.
 
 Intended layering: `pages/` → `hooks/` → `services/*Service.ts` (all Supabase queries) → Supabase. Pure business rules live in `utils/`. Filters and sorting should be applied in the Supabase query, not client-side after fetching everything.
+
+### Frontend app structure
+
+- **Routing** (`src/App.tsx`, `createBrowserRouter`): Portuguese paths (`/entrar`, `/cadastro`, `/esqueci-senha`, `/redefinir-senha`, `/lancamentos`, `/categorias`, `/relatorios`, `/orcamentos`, `/metas`, `/perfil`). `PublicRoute` wraps login/signup (logged-in users are redirected to `state.from` or `/`); `ProtectedRoute` → `AppLayout` wraps the app. `/redefinir-senha` sits outside both, because the recovery link signs the user in with a temporary session. Add a page by adding a route under `AppLayout` and an entry in `components/layout/navItems.ts` (which also drives the header title and `document.title`).
+- **Contexts** are split so oxlint's `only-export-components` passes: `contexts/XContext.ts` (createContext + type), `contexts/XProvider.tsx` (component), `hooks/useX.ts` (`use(XContext)` with a guard). Providers are mounted in `main.tsx`.
+- **Auth**: `useAuth()` gives `session`, `user`, `profile`, `loading`, `passwordRecovery`. Never `await` Supabase calls inside `onAuthStateChange`. Auth calls live in `services/authService.ts`. Signup passes `name` in metadata; `signUp` returns `needsConfirmation` (email confirmation is currently OFF in the Supabase project, but both paths are handled).
+- **Errors and feedback**: wrap every failing call with `getErrorMessage(error, fallback)` (`utils/errors.ts`, maps Supabase Auth codes and Postgres codes like 23505/23503/23514/42501 to PT-BR) and show it with `useToast()` (`success`/`error`/`info`) or inline in forms. Form validation helpers are in `utils/validation.ts` (password: 8+ chars, letters and numbers).
+- **UI kit** in `components/ui/`: `Button` (variants, `loading`), `Input`/`Select` (label + error + hint, accessible ids), `Modal` (native `<dialog>`), `ConfirmDialog` (use for every delete), `Spinner`/`FullScreenSpinner`, `EmptyState`. Reuse these instead of styling raw elements.
 
 ### Database (`supabase/migrations/`)
 
