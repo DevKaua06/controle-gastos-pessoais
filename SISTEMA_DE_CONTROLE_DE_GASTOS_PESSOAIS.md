@@ -348,11 +348,18 @@ controle-gastos-pessoais/
 │   │   │   ├── Select.tsx
 │   │   │   ├── Modal.tsx
 │   │   │   ├── ConfirmDialog.tsx    (confirmação de exclusão)
+│   │   │   ├── SegmentedControl.tsx
+│   │   │   ├── IconButton.tsx
+│   │   │   ├── Pagination.tsx
+│   │   │   ├── Skeleton.tsx
 │   │   │   ├── Spinner.tsx
-│   │   │   └── EmptyState.tsx
+│   │   │   ├── EmptyState.tsx
+│   │   │   └── ErrorState.tsx
+│   │   ├── categories/              (formulário, seletor de cor, ícone)
+│   │   ├── transactions/            (barra de filtros, lista/tabela, formulário)
+│   │   ├── Money.tsx                (valor em BRL com sinal e cor)
+│   │   ├── CategoryDot.tsx
 │   │   ├── StatCard.tsx
-│   │   ├── TransactionTable.tsx
-│   │   ├── TransactionForm.tsx
 │   │   ├── ProtectedRoute.tsx
 │   │   └── PublicRoute.tsx
 │   │
@@ -384,6 +391,7 @@ controle-gastos-pessoais/
 │   ├── hooks/
 │   │   ├── useAuth.ts
 │   │   ├── useToast.ts
+│   │   ├── useAsyncData.ts          (busca com descarte de respostas antigas)
 │   │   ├── useTransactions.ts
 │   │   └── useCategories.ts
 │   │
@@ -402,6 +410,7 @@ controle-gastos-pessoais/
 │   │   ├── date.ts
 │   │   ├── errors.ts                (erros do Supabase → PT-BR)
 │   │   ├── validation.ts            (e-mail e senha)
+│   │   ├── transactionFilters.ts    (filtros ↔ URL)
 │   │   ├── export.ts                (CSV e PDF)
 │   │   └── *.test.ts                (testes com Vitest)
 │   │
@@ -805,6 +814,14 @@ O módulo de movimentações deverá possuir:
 
 Os filtros deverão ser aplicados às consultas realizadas no banco de dados, evitando carregar registros desnecessários.
 
+Implementação (`src/pages/Transactions.tsx`):
+
+- Os filtros ficam na URL (`?q=&tipo=&categoria=&periodo=&de=&ate=&ordem=&pagina=`), então uma busca pode ser compartilhada e sobrevive ao recarregar a página. Leitura e escrita em `src/utils/transactionFilters.ts`.
+- Atalhos de período: todo o período, este mês, mês passado, últimos 30 dias, este ano ou personalizado (data inicial e final).
+- Categoria aceita "Sem categoria"; escolher um tipo limita a lista de categorias àquele tipo.
+- A busca por descrição usa `ilike` com os curingas escapados e espera uma pausa na digitação antes de consultar.
+- Paginação de 20 itens com `.range()` e total via `count: 'exact'`.
+
 # 17. RELATÓRIOS E EXPORTAÇÃO
 
 O usuário poderá gerar relatórios contendo:
@@ -907,8 +924,8 @@ O projeto é construído em etapas revisadas; cada etapa termina com build, lint
 |---|---|---|
 |1|Ambiente (Vite, Tailwind, Supabase client), schema do banco (001), tipos e utils|Concluída|
 |1.5|Ajustes de base: git, migração 002 (RPCs de totais, orçamento só em despesa, metas protegidas, `user_id` default), `vercel.json`, Vitest, documentação|Concluída|
-|2|Autenticação (cadastro, login, logout, recuperação de senha, rotas protegidas) + layout (sidebar, navegação mobile, toasts, perfil)|Concluída (aguardando teste manual de login)|
-|3|CRUD de categorias e de lançamentos, com filtros, ordenação e paginação na consulta|Pendente|
+|2|Autenticação (cadastro, login, logout, recuperação de senha, rotas protegidas) + layout (sidebar, navegação mobile, toasts, perfil)|Concluída|
+|3|CRUD de categorias e de lançamentos, com filtros, ordenação e paginação na consulta|Concluída|
 |4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Pendente|
 |5|Relatórios + exportação CSV/PDF|Pendente|
 |6|Orçamentos e metas financeiras|Pendente|
@@ -960,6 +977,6 @@ A combinação de React, TypeScript, Supabase e PostgreSQL permite construir uma
 
 **Descrição sugerida:** Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação, operações CRUD, dashboard interativo, relatórios e gráficos dinâmicos.
 
-**Status:** Etapas 1, 1.5 e 2 concluídas (estrutura, banco de dados, autenticação e layout).
+**Status:** Etapas 1 a 3 concluídas (estrutura, banco de dados, autenticação, layout, categorias e lançamentos).
 
-**Próximo passo:** Etapa 3, CRUD de categorias e lançamentos.
+**Próximo passo:** Etapa 4, dashboard e gráficos.

@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { PublicRoute } from './components/PublicRoute'
+import Categories from './pages/Categories'
 import ComingSoon from './pages/ComingSoon'
 import Dashboard from './pages/Dashboard'
 import ForgotPassword from './pages/ForgotPassword'
@@ -10,6 +11,7 @@ import NotFound from './pages/NotFound'
 import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ResetPassword from './pages/ResetPassword'
+import Transactions from './pages/Transactions'
 import { RESET_PASSWORD_PATH } from './services/authService'
 
 const router = createBrowserRouter([
@@ -32,8 +34,8 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <Dashboard /> },
-          { path: '/lancamentos', element: <ComingSoon feature="Lançamentos" /> },
-          { path: '/categorias', element: <ComingSoon feature="Categorias" /> },
+          { path: '/lancamentos', element: <Transactions /> },
+          { path: '/categorias', element: <Categories /> },
           { path: '/relatorios', element: <ComingSoon feature="Relatórios" /> },
           { path: '/orcamentos', element: <ComingSoon feature="Orçamentos" /> },
           { path: '/metas', element: <ComingSoon feature="Metas" /> },

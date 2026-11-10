@@ -1,5 +1,16 @@
-import { endOfMonth, format, parseISO, startOfMonth } from 'date-fns'
+import {
+  endOfMonth,
+  endOfYear,
+  format,
+  isValid,
+  parseISO,
+  startOfMonth,
+  startOfYear,
+  subDays,
+  subMonths,
+} from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import type { PeriodPreset } from '../types'
 
 /**
  * As datas do banco chegam como `yyyy-MM-dd`. Usamos parseISO (hora local)
@@ -36,4 +47,49 @@ export function monthStartISO(date: Date = new Date()): string {
 
 export function monthEndISO(date: Date = new Date()): string {
   return toISODate(endOfMonth(date))
+}
+
+/** true quando o texto é uma data `yyyy-MM-dd` válida. */
+export function isISODate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseISO(value))
+}
+
+/** Ex.: "seg., 9 de nov." — usado nos agrupamentos por dia. */
+export function formatDayLabel(isoDate: string): string {
+  return format(parseISO(isoDate), "EEE, d 'de' MMM", { locale: ptBR })
+}
+
+export interface DateRange {
+  start: string | null
+  end: string | null
+}
+
+/**
+ * Intervalo (inclusivo) de um atalho de período. `null` = sem limite.
+ * `custom` devolve as datas informadas, ignorando as inválidas.
+ */
+export function getPeriodRange(
+  preset: PeriodPreset,
+  custom: { start?: string; end?: string } = {},
+  today: Date = new Date(),
+): DateRange {
+  switch (preset) {
+    case 'this_month':
+      return { start: monthStartISO(today), end: monthEndISO(today) }
+    case 'last_month': {
+      const lastMonth = subMonths(today, 1)
+      return { start: monthStartISO(lastMonth), end: monthEndISO(lastMonth) }
+    }
+    case 'last_30_days':
+      return { start: toISODate(subDays(today, 29)), end: toISODate(today) }
+    case 'this_year':
+      return { start: toISODate(startOfYear(today)), end: toISODate(endOfYear(today)) }
+    case 'custom':
+      return {
+        start: custom.start && isISODate(custom.start) ? custom.start : null,
+        end: custom.end && isISODate(custom.end) ? custom.end : null,
+      }
+    case 'all':
+      return { start: null, end: null }
+  }
 }

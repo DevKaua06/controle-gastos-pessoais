@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { formatCurrency, fromCents, parseCurrencyInput, toCents } from './currency'
+import {
+  formatAmountInput,
+  formatCurrency,
+  fromCents,
+  parseCurrencyInput,
+  toCents,
+} from './currency'
 
 // Intl usa espaço não separável entre "R$" e o número.
 const normalizeSpaces = (text: string) => text.replace(/\s/g, ' ')
@@ -12,6 +18,14 @@ describe('formatCurrency', () => {
 
   it('formata valores negativos', () => {
     expect(normalizeSpaces(formatCurrency(-50))).toBe('-R$ 50,00')
+  })
+})
+
+describe('formatAmountInput', () => {
+  it('formata sem símbolo e volta pelo parser', () => {
+    expect(normalizeSpaces(formatAmountInput(1234.5))).toBe('1.234,50')
+    expect(parseCurrencyInput(formatAmountInput(1234.5))).toBe(1234.5)
+    expect(parseCurrencyInput(formatAmountInput(0.07))).toBe(0.07)
   })
 })
 

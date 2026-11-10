@@ -1,14 +1,15 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { Spinner } from './Spinner'
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'danger-ghost'
 type Size = 'sm' | 'md'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover',
-  secondary: 'border border-line bg-white text-content hover:bg-background',
+  primary: 'bg-primary text-white shadow-card hover:bg-primary-hover active:bg-primary-hover',
+  secondary: 'border border-line bg-surface text-content hover:border-line-strong hover:bg-background',
   danger: 'bg-expense text-white hover:brightness-95',
   ghost: 'text-muted hover:bg-background hover:text-content',
+  'danger-ghost': 'text-expense hover:bg-expense-soft hover:text-expense-strong',
 }
 
 const sizes: Record<Size, string> = {

@@ -3,10 +3,52 @@ import {
   formatDate,
   formatMonthLong,
   formatMonthShort,
+  getPeriodRange,
+  isISODate,
   monthEndISO,
   monthStartISO,
   toISODate,
 } from './date'
+
+describe('isISODate', () => {
+  it('aceita só datas yyyy-MM-dd reais', () => {
+    expect(isISODate('2026-11-10')).toBe(true)
+    expect(isISODate('2026-02-30')).toBe(false)
+    expect(isISODate('10/11/2026')).toBe(false)
+    expect(isISODate('')).toBe(false)
+  })
+})
+
+describe('getPeriodRange', () => {
+  const today = new Date(2026, 10, 10) // 10/11/2026
+
+  it.each([
+    ['this_month', '2026-11-01', '2026-11-30'],
+    ['last_month', '2026-10-01', '2026-10-31'],
+    ['last_30_days', '2026-10-12', '2026-11-10'],
+    ['this_year', '2026-01-01', '2026-12-31'],
+  ] as const)('%s', (preset, start, end) => {
+    expect(getPeriodRange(preset, {}, today)).toEqual({ start, end })
+  })
+
+  it('all não tem limites', () => {
+    expect(getPeriodRange('all', {}, today)).toEqual({ start: null, end: null })
+  })
+
+  it('mês passado em janeiro volta para dezembro do ano anterior', () => {
+    expect(getPeriodRange('last_month', {}, new Date(2026, 0, 15))).toEqual({
+      start: '2025-12-01',
+      end: '2025-12-31',
+    })
+  })
+
+  it('custom usa as datas válidas e ignora as inválidas', () => {
+    expect(getPeriodRange('custom', { start: '2026-05-01', end: 'x' }, today)).toEqual({
+      start: '2026-05-01',
+      end: null,
+    })
+  })
+})
 
 describe('formatDate', () => {
   it('não desloca o dia por causa do fuso (new Date("2026-11-01") mostraria 31/10)', () => {

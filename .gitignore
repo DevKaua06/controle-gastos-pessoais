@@ -27,3 +27,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Impeccable: artefatos de execução (screenshots de revisão etc.)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/

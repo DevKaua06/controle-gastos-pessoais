@@ -7,6 +7,19 @@ export function formatCurrency(value: number): string {
   return brl.format(value)
 }
 
+const plainAmount = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/** Valor para preencher um campo editável, sem "R$" (ex.: "1.234,56"). */
+export function formatAmountInput(value: number): string {
+  return plainAmount.format(value)
+}
+
+/** Maior valor aceito por `numeric(12,2)`. */
+export const MAX_AMOUNT = 9_999_999_999.99
+
 /** Converte reais para centavos inteiros, evitando erros de ponto flutuante. */
 export function toCents(value: number): number {
   return Math.round(value * 100)

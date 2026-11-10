@@ -34,6 +34,40 @@ export interface TransactionWithCategory extends Transaction {
   categories: Pick<Category, 'name' | 'color'> | null
 }
 
+/** Categoria com a quantidade de lançamentos vinculados. */
+export interface CategoryWithUsage extends Category {
+  transaction_count: number
+}
+
+/** Campos que o usuário informa ao criar ou editar um lançamento. */
+export interface TransactionInput {
+  description: string
+  amount: number
+  type: TransactionType
+  category_id: string | null
+  date: string
+}
+
+export type TransactionSort = 'date_desc' | 'date_asc' | 'amount_desc' | 'amount_asc'
+
+/** Atalhos de período do filtro de lançamentos. `custom` usa start/end. */
+export type PeriodPreset = 'all' | 'this_month' | 'last_month' | 'last_30_days' | 'this_year' | 'custom'
+
+export interface TransactionFilters {
+  search: string
+  /** '' = todos os tipos. */
+  type: TransactionType | ''
+  /** '' = todas, 'none' = sem categoria, ou o id da categoria. */
+  categoryId: string
+  period: PeriodPreset
+  /** Usados quando period = 'custom' (`yyyy-MM-dd`, inclusivos). */
+  startDate: string
+  endDate: string
+  sort: TransactionSort
+  /** Página atual, começando em 1. */
+  page: number
+}
+
 export interface Budget {
   id: string
   user_id: string
