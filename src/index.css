@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Identidade visual (seção 15.3 da especificação) */
+@theme {
+  --color-background: #f8fafc;
+  --color-sidebar: #0f172a;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-income: #16a34a;
+  --color-expense: #dc2626;
+  --color-content: #1e293b;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-content);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
