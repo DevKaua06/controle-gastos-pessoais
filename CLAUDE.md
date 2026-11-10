@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Controle de Gastos Pessoais: a personal finance web app (React + TypeScript on Vite, Tailwind CSS v4, Supabase for Auth + PostgreSQL, Recharts for charts, deployed on Vercel). All UI text, error messages, and code comments are in Brazilian Portuguese; identifiers are in English.
 
-The project is being built in reviewed stages. Only stage 1 (scaffold, database schema, types, utils) exists so far; `src/App.tsx` is a placeholder and `components/`, `pages/`, `hooks/`, `contexts/` are empty. Planned order: auth + layout → categories/transactions CRUD with filters → dashboard + charts → reports + CSV/PDF export → budgets + goals → publish.
+The project is being built in reviewed stages, one git commit per stage. Done: stage 1 (scaffold, schema 001, types, utils) and stage 1.5 (migration 002, `vercel.json`, Vitest tests for utils, spec rewrite). `src/App.tsx` is still a placeholder and `components/`, `pages/`, `hooks/`, `contexts/` do not exist yet. Planned order: 2 auth + layout → 3 categories/transactions CRUD with filters → 4 dashboard + charts → 5 reports + CSV/PDF export (jsPDF + jspdf-autotable) → 6 budgets + goals → 7 tests + publish. The stage table is §20 of `SISTEMA_DE_CONTROLE_DE_GASTOS_PESSOAIS.md` (the spec) — update its status column when a stage is finished.
 
 ## Commands
 
@@ -15,9 +15,12 @@ npm run dev      # Vite dev server (port 5173)
 npm run build    # tsc -b (type check) + vite build
 npm run lint     # oxlint
 npm run preview  # serve the production build
+npm test         # vitest run (src/**/*.test.ts)
+npx vitest run src/utils/currency.test.ts   # single file
+npx vitest run -t "parseCurrencyInput"      # by test name
 ```
 
-There is no test runner configured yet.
+Test files live next to the code (`src/utils/*.test.ts`) and are type-checked by `npm run build` too.
 
 Requires a `.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.env.example`). `src/services/supabase.ts` throws at import time if they are missing, so anything importing it needs them set. Only the public anon/publishable key belongs in the frontend — never `service_role`.
 
@@ -27,17 +30,19 @@ There is no custom backend. The browser talks directly to Supabase through `src/
 
 Intended layering: `pages/` → `hooks/` → `services/*Service.ts` (all Supabase queries) → Supabase. Pure business rules live in `utils/`. Filters and sorting should be applied in the Supabase query, not client-side after fetching everything.
 
-### Database (`supabase/migrations/001_initial_schema.sql`)
+### Database (`supabase/migrations/`)
 
-The schema encodes rules the frontend relies on rather than reimplements:
+`001_initial_schema.sql` (tables, triggers, RLS) and `002_aggregations_and_hardening.sql` (defaults, hardening, RPCs). The schema encodes rules the frontend relies on rather than reimplements:
 
 - **Signup trigger** (`handle_new_user` on `auth.users`) creates the `profiles` row (name from `raw_user_meta_data.name`) and the 14 default categories. The frontend must pass `name` in signup metadata and must not seed categories itself. `profiles` has no insert policy on purpose.
 - **Composite FK** `transactions (category_id, user_id, type) → categories (id, user_id, type)`: a transaction's category must belong to the same user *and* have the same type. Changing a transaction's `type` requires changing or clearing `category_id` in the same update.
 - Deleting a category sets `transactions.category_id` to NULL (`on delete set null (category_id)`, PG 15+) and cascades to `budgets`.
-- **Goals**: `goals.current_amount` is maintained by a trigger on insert into `financial_records` (contribution/withdrawal). Insert a record instead of updating `current_amount` directly. A withdrawal exceeding the balance fails on the `current_amount >= 0` check. `financial_records` is append-only (select/insert policies only).
-- `budgets.month` must be the first day of the month; one budget per (user, category, month).
+- **Goals**: `goals.current_amount` is maintained by a `security definer` trigger on insert into `financial_records` (contribution/withdrawal). `authenticated` only has column-level insert/update grants on `goals` (`name`, `target_amount`, `deadline`, plus `user_id` on insert), so sending `current_amount` fails with `permission denied` (42501). A withdrawal exceeding the balance fails on the `current_amount >= 0` check (23514). `financial_records` is append-only (select/insert policies only).
+- **Budgets**: `month` must be the first day of the month; one budget per (user, category, month). Only expense categories: the FK is `(category_id, user_id, category_type)` with `category_type` fixed to `'expense'`. So changing a category's type fails (23503) while it has transactions or budgets.
+- **`user_id` defaults to `auth.uid()`** on every table — services don't send it and don't call `auth.getUser()` per request.
 - `transactions.updated_at` is set by trigger — don't send it from the client.
 - RLS policies use `(select auth.uid())` (evaluated once per query); keep that form in new policies.
+- **Aggregations are RPCs, not client sums** (PostgREST caps responses at 1000 rows): `get_financial_summary(p_start, p_end)`, `get_monthly_totals(p_start, p_end)`, `get_totals_by_category(p_type, p_start, p_end)`, `get_budget_status(p_month)`. They are `security invoker` (RLS applies), granted to `authenticated` only, and take inclusive dates where `null` means unbounded (except `get_monthly_totals`, which needs both). Return types are in `src/types/index.ts` (`FinancialSummary`, `MonthlyTotal`, `CategoryTotal`, `BudgetStatus`). New RPCs follow the same pattern: `stable security invoker set search_path = ''`, explicit `(select auth.uid())` filter, revoke from `public, anon`.
 
 Schema changes go in new numbered migration files, and `src/types/index.ts` must be kept in sync by hand. The user applies migrations manually in the Supabase SQL Editor.
 

@@ -316,52 +316,65 @@ flowchart TD
 4. O React solicita os dados ao Supabase.
 5. O Supabase consulta o PostgreSQL.
 6. Os registros são retornados.
-7. A aplicação calcula os indicadores.
+7. Os totais e indicadores são calculados no PostgreSQL (funções RPC) e formatados pela aplicação.
 8. Os gráficos são atualizados.
 9. O usuário pode cadastrar, editar ou excluir registros.
 10. A interface reflete os dados persistidos.
 
 # 6. ESTRUTURA DE PASTAS
 
+Camadas: `pages/` → `hooks/` → `services/*Service.ts` (todas as consultas ao Supabase) → Supabase. Regras de negócio puras ficam em `utils/`.
+
 text
 
 ```
-controle-gastos/
+controle-gastos-pessoais/
 │
 ├── public/
 │
 ├── src/
 │   │
-│   ├── assets/
-│   │
 │   ├── components/
-│   │   ├── Sidebar.tsx
-│   │   ├── Header.tsx
+│   │   ├── layout/
+│   │   │   ├── AppLayout.tsx        (Sidebar + Header + <Outlet>)
+│   │   │   ├── Sidebar.tsx
+│   │   │   ├── MobileNav.tsx        (navegação no celular)
+│   │   │   └── Header.tsx
+│   │   ├── ui/
+│   │   │   ├── Button.tsx
+│   │   │   ├── Input.tsx
+│   │   │   ├── Select.tsx
+│   │   │   ├── Modal.tsx
+│   │   │   ├── ConfirmDialog.tsx    (confirmação de exclusão)
+│   │   │   ├── Spinner.tsx
+│   │   │   └── EmptyState.tsx
 │   │   ├── StatCard.tsx
-│   │   ├── Modal.tsx
-│   │   ├── Button.tsx
-│   │   ├── Input.tsx
-│   │   ├── Select.tsx
 │   │   ├── TransactionTable.tsx
-│   │   └── ProtectedRoute.tsx
+│   │   ├── TransactionForm.tsx
+│   │   ├── ProtectedRoute.tsx
+│   │   └── PublicRoute.tsx
 │   │
 │   ├── pages/
 │   │   ├── Login.tsx
 │   │   ├── Register.tsx
+│   │   ├── ForgotPassword.tsx
+│   │   ├── ResetPassword.tsx
 │   │   ├── Dashboard.tsx
 │   │   ├── Transactions.tsx
 │   │   ├── Categories.tsx
 │   │   ├── Reports.tsx
 │   │   ├── Budgets.tsx
 │   │   ├── Goals.tsx
-│   │   └── Profile.tsx
+│   │   ├── Profile.tsx
+│   │   └── NotFound.tsx
 │   │
 │   ├── services/
 │   │   ├── supabase.ts
 │   │   ├── transactionService.ts
 │   │   ├── categoryService.ts
 │   │   ├── budgetService.ts
-│   │   └── goalService.ts
+│   │   ├── goalService.ts
+│   │   └── reportService.ts         (chamadas RPC de agregação)
 │   │
 │   ├── hooks/
 │   │   ├── useAuth.ts
@@ -369,7 +382,8 @@ controle-gastos/
 │   │   └── useCategories.ts
 │   │
 │   ├── contexts/
-│   │   └── AuthContext.tsx
+│   │   ├── AuthContext.tsx
+│   │   └── ToastContext.tsx         (mensagens de sucesso e erro)
 │   │
 │   ├── types/
 │   │   └── index.ts
@@ -377,18 +391,23 @@ controle-gastos/
 │   ├── utils/
 │   │   ├── calculations.ts
 │   │   ├── currency.ts
-│   │   └── date.ts
+│   │   ├── date.ts
+│   │   ├── errors.ts                (erros do Supabase → PT-BR)
+│   │   ├── export.ts                (CSV e PDF)
+│   │   └── *.test.ts                (testes com Vitest)
 │   │
-│   ├── App.tsx
+│   ├── App.tsx                      (rotas)
 │   ├── main.tsx
-│   └── index.css
+│   └── index.css                    (tokens de cor em @theme)
 │
 ├── supabase/
 │   └── migrations/
-│       └── 001_initial_schema.sql
+│       ├── 001_initial_schema.sql
+│       └── 002_aggregations_and_hardening.sql
 │
 ├── .env.example
 ├── .gitignore
+├── vercel.json                      (rewrite da SPA)
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -441,7 +460,8 @@ Armazena informações complementares do usuário.
 |user_id|UUID|Proprietário|
 |category_id|UUID|Categoria|
 |amount|NUMERIC(12,2)|Limite|
-|month|DATE|Mês de referência|
+|month|DATE|Mês de referência (sempre o dia 1)|
+|category_type|VARCHAR|Sempre `expense`: orçamento só em categoria de despesa|
 |created_at|TIMESTAMP|Cadastro|
 
 ## 7.5. Tabela goals
@@ -458,7 +478,7 @@ Armazena informações complementares do usuário.
 
 ## 7.6. Tabela financial_records
 
-Opcional para registrar aportes e retiradas de metas, permitindo manter o histórico de evolução.
+Registra aportes e retiradas de metas e mantém o histórico de evolução. É somente inserção (não há edição nem exclusão), e cada registro atualiza `goals.current_amount` por trigger.
 
 |Campo|Tipo|Descrição|
 |---|---|---|
@@ -469,216 +489,72 @@ Opcional para registrar aportes e retiradas de metas, permitindo manter o histó
 |type|VARCHAR|contribution ou withdrawal|
 |created_at|TIMESTAMP|Data|
 
-# 8. SCRIPT SQL INICIAL
+# 8. SCRIPTS SQL (MIGRAÇÕES)
 
-Executar no SQL Editor do Supabase.
+O SQL fica versionado em `supabase/migrations/` e é a fonte da verdade do schema. Execute os arquivos **em ordem** no SQL Editor do Supabase:
 
-sql
+|Arquivo|Conteúdo|
+|---|---|
+|`001_initial_schema.sql`|Tabelas, índices, triggers (`updated_at`, criação de perfil e categorias no cadastro, saldo das metas) e todas as políticas RLS|
+|`002_aggregations_and_hardening.sql`|`user_id` com default `auth.uid()`, orçamento só em despesa, `current_amount` protegido, índice para agregações e as funções RPC de totais|
 
-```
-create extension if not exists pgcrypto;
+Mudanças no schema sempre entram em um **novo** arquivo numerado. `src/types/index.ts` deve ser atualizado junto.
 
-create table public.profiles (
-    id uuid primary key references auth.users(id)
-        on delete cascade,
-    name varchar(120),
-    created_at timestamptz default now()
-);
+## 8.1. Regras garantidas pelo banco
 
-create table public.categories (
-    id uuid primary key default gen_random_uuid(),
-    user_id uuid not null references auth.users(id)
-        on delete cascade,
-    name varchar(100) not null,
-    type varchar(20) not null
-        check (type in ('income', 'expense')),
-    color varchar(20) default '#64748b',
-    created_at timestamptz default now()
-);
-
-create table public.transactions (
-    id uuid primary key default gen_random_uuid(),
-    user_id uuid not null references auth.users(id)
-        on delete cascade,
-    category_id uuid,
-    description varchar(255) not null,
-    amount numeric(12,2) not null check (amount > 0),
-    type varchar(20) not null
-        check (type in ('income', 'expense')),
-    date date not null,
-    created_at timestamptz default now(),
-    updated_at timestamptz default now(),
-
-    constraint transactions_category_fk
-        foreign key (category_id, user_id)
-        references public.categories(id, user_id)
-);
-
-alter table public.categories
-    add constraint categories_id_user_unique
-    unique (id, user_id);
-
-create table public.budgets (
-    id uuid primary key default gen_random_uuid(),
-    user_id uuid not null references auth.users(id)
-        on delete cascade,
-    category_id uuid not null,
-    amount numeric(12,2) not null check (amount > 0),
-    month date not null,
-    created_at timestamptz default now(),
-
-    foreign key (category_id, user_id)
-        references public.categories(id, user_id),
-
-    unique (user_id, category_id, month)
-);
-
-create table public.goals (
-    id uuid primary key default gen_random_uuid(),
-    user_id uuid not null references auth.users(id)
-        on delete cascade,
-    name varchar(120) not null,
-    target_amount numeric(12,2) not null
-        check (target_amount > 0),
-    current_amount numeric(12,2) not null default 0
-        check (current_amount >= 0),
-    deadline date,
-    created_at timestamptz default now()
-);
-
-create table public.financial_records (
-    id uuid primary key default gen_random_uuid(),
-    goal_id uuid not null references public.goals(id)
-        on delete cascade,
-    user_id uuid not null references auth.users(id)
-        on delete cascade,
-    amount numeric(12,2) not null check (amount > 0),
-    type varchar(20) not null
-        check (type in ('contribution', 'withdrawal')),
-    created_at timestamptz default now()
-);
-```
-
-Observação: a constraint de chave estrangeira composta de `transactions` depende da constraint única em `categories`. No script, ela é criada logo após a criação das tabelas; em uma migração, pode ser criada antes da tabela `transactions` para manter a ordem de dependências. A tabela `categories` deve ter a chave única `(id, user_id)` antes de criar essa chave estrangeira.
+- **Cadastro:** o trigger `handle_new_user` cria o `profiles` (nome vindo de `raw_user_meta_data.name`) e as 14 categorias iniciais. O frontend envia `name` nos metadados do `signUp` e **não** cria categorias.
+- **Categoria do lançamento:** a FK composta `transactions (category_id, user_id, type) → categories (id, user_id, type)` exige que a categoria seja do mesmo usuário **e** do mesmo tipo. Ao trocar o `type` de um lançamento, troque ou limpe `category_id` no mesmo update.
+- **Exclusão de categoria:** os lançamentos ficam sem categoria (`category_id = null`) e os orçamentos dela são excluídos.
+- **Orçamentos:** `month` é sempre o primeiro dia do mês; um orçamento por (usuário, categoria, mês); só categorias de despesa.
+- **Metas:** `current_amount` só muda por inserção em `financial_records` (o usuário não tem permissão de gravar a coluna). Uma retirada maior que o saldo falha na checagem `current_amount >= 0`.
+- **`user_id`:** preenchido automaticamente com o usuário logado; o frontend não precisa enviar.
+- **`updated_at`:** atualizado por trigger; o frontend não envia.
 
 # 9. SEGURANÇA DO BANCO DE DADOS
 
-O Supabase deverá utilizar Row Level Security (RLS).
+Todas as tabelas têm Row Level Security (RLS) habilitado, com políticas que restringem cada linha ao `auth.uid()` do dono. **O banco é a fronteira de segurança**: a validação no frontend é só para experiência do usuário.
 
-Exemplo de configuração:
-
-sql
-
-```
-alter table public.profiles enable row level security;
-alter table public.categories enable row level security;
-alter table public.transactions enable row level security;
-alter table public.budgets enable row level security;
-alter table public.goals enable row level security;
-alter table public.financial_records enable row level security;
-```
-
-Políticas para movimentações:
+Padrão das políticas (o `(select auth.uid())` é avaliado uma vez por consulta, não por linha):
 
 sql
 
 ```
 create policy "Users can view own transactions"
-on public.transactions
-for select
-to authenticated
-using (auth.uid() = user_id);
-
-create policy "Users can insert own transactions"
-on public.transactions
-for insert
-to authenticated
-with check (auth.uid() = user_id);
-
-create policy "Users can update own transactions"
-on public.transactions
-for update
-to authenticated
-using (auth.uid() = user_id)
-with check (auth.uid() = user_id);
-
-create policy "Users can delete own transactions"
-on public.transactions
-for delete
-to authenticated
-using (auth.uid() = user_id);
+    on public.transactions for select to authenticated
+    using ((select auth.uid()) = user_id);
 ```
 
-Criar políticas equivalentes para as outras tabelas, sempre garantindo que o usuário só possa acessar registros pertencentes ao seu próprio `auth.uid()`.
-
-Também deverá ser validada a propriedade das metas nos registros financeiros e a consistência entre usuário e categoria.
+- `profiles`: somente leitura e edição do próprio perfil (a criação é feita pelo trigger).
+- `categories`, `transactions`, `budgets`, `goals`: select, insert, update e delete do próprio usuário.
+- `financial_records`: somente select e insert (histórico imutável).
+- Funções RPC: `security invoker` (o RLS vale dentro delas) e executáveis apenas por `authenticated`.
+- As FKs compostas garantem que categorias e metas referenciadas pertencem ao mesmo usuário.
 
 **Regra de segurança:** nunca colocar a chave `service_role` do Supabase no frontend. Utilizar somente a chave pública `anon` ou a chave publicável apropriada, sempre com RLS configurado.
 
 # 10. CONFIGURAÇÃO INICIAL DO PROJETO
 
-## 10.1. Criar projeto React
+## 10.1. Dependências
+
+O projeto usa Vite + React + TypeScript, com:
 
 bash
 
 ```
-npm create vite@latest controle-gastos -- --template react-ts
-
-cd controle-gastos
-
-npm install
-```
-
-## 10.2. Instalar dependências
-
-bash
-
-```
-npm install @supabase/supabase-js
-npm install react-router-dom
-npm install recharts
-npm install lucide-react
-npm install date-fns
-```
-
-## 10.3. Configurar Tailwind CSS
-
-Instalar:
-
-bash
-
-```
+npm install @supabase/supabase-js react-router-dom recharts lucide-react date-fns
 npm install tailwindcss @tailwindcss/vite
+npm install -D vitest
 ```
 
-Configurar o plugin no `vite.config.ts`:
+Na etapa de exportação: `npm install jspdf jspdf-autotable`.
 
-typescript
+## 10.2. Tailwind CSS v4
 
-```
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+Configurado pelo plugin `@tailwindcss/vite` em `vite.config.ts` (não há `tailwind.config.js`). Os tokens de cor da seção 15.3 estão em `@theme` no `src/index.css` e viram utilitários: `bg-background`, `bg-sidebar`, `bg-primary`, `text-income`, `text-expense`, `text-content`, `text-muted`, `border-line`.
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss()
-  ]
-})
-```
+## 10.3. Variáveis de ambiente
 
-No arquivo `src/index.css`:
-
-css
-
-```
-@import "tailwindcss";
-```
-
-## 10.4. Variáveis de ambiente
-
-Criar `.env`:
+Copiar `.env.example` para `.env` (o `.env` não é versionado):
 
 env
 
@@ -687,160 +563,64 @@ VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
 VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA
 ```
 
-Não versionar o arquivo `.env`.
+## 10.4. Cliente Supabase
 
-Criar `.env.example`:
-
-env
-
-```
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-```
-
-## 10.5. Configurar Supabase
-
-Arquivo: `src/services/supabase.ts`
-
-typescript
-
-```
-import { createClient } from '@supabase/supabase-js'
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Configure as variáveis do Supabase')
-}
-
-export const supabase = createClient(
-  supabaseUrl,
-  supabaseKey
-)
-```
+`src/services/supabase.ts` cria o cliente e lança erro na importação se as variáveis não estiverem configuradas.
 
 # 11. TIPAGEM DOS DADOS
 
-Arquivo: `src/types/index.ts`
+Arquivo: `src/types/index.ts`, mantido em sincronia manual com as migrações. Contém:
 
-typescript
+- Tabelas: `Profile`, `Category`, `Transaction`, `TransactionWithCategory` (com o join da categoria), `Budget`, `Goal`, `FinancialRecord`.
+- Uniões: `TransactionType = 'income' | 'expense'`, `FinancialRecordType = 'contribution' | 'withdrawal'`.
+- Retornos das RPCs: `FinancialSummary`, `MonthlyTotal`, `CategoryTotal`, `BudgetStatus`.
 
-```
-export type TransactionType = 'income' | 'expense'
-
-export interface Category {
-  id: string
-  user_id: string
-  name: string
-  type: TransactionType
-  color: string
-}
-
-export interface Transaction {
-  id: string
-  user_id: string
-  category_id: string | null
-  description: string
-  amount: number
-  type: TransactionType
-  date: string
-  created_at: string
-}
-
-export interface Budget {
-  id: string
-  user_id: string
-  category_id: string
-  amount: number
-  month: string
-}
-
-export interface Goal {
-  id: string
-  user_id: string
-  name: string
-  target_amount: number
-  current_amount: number
-  deadline: string | null
-}
-```
+O `tsconfig` usa `verbatimModuleSyntax` (importar tipos com `import type`) e `erasableSyntaxOnly` (sem `enum`; use uniões de strings).
 
 # 12. IMPLEMENTAÇÃO DO CRUD
 
-## 12.1. Cadastrar movimentação
+Todas as consultas ficam em `src/services/*Service.ts`. Regras:
 
-Arquivo: `src/services/transactionService.ts`
+- Não enviar `user_id` (default `auth.uid()`) nem `updated_at` (trigger).
+- Não chamar `supabase.auth.getUser()` a cada operação: o RLS já identifica o usuário pelo token da sessão.
+- Filtros, ordenação e paginação são feitos **na consulta**, não no navegador.
+- Erros do Supabase são traduzidos para português em `utils/errors.ts`.
+
+## 12.1. Cadastrar movimentação
 
 typescript
 
 ```
-import { supabase } from './supabase'
-import type { TransactionType } from '../types'
-
-interface TransactionInput {
-  description: string
-  amount: number
-  category_id: string | null
-  type: TransactionType
-  date: string
-}
-
-export async function createTransaction(
-  input: TransactionInput
-) {
-  const {
-    data: { user }
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    throw new Error('Usuário não autenticado')
-  }
-
-  if (!input.description.trim()) {
-    throw new Error('Informe a descrição')
-  }
-
-  if (!Number.isFinite(input.amount) || input.amount <= 0) {
-    throw new Error('Valor inválido')
-  }
-
+export async function createTransaction(input: TransactionInput) {
   const { data, error } = await supabase
     .from('transactions')
-    .insert({
-      ...input,
-      user_id: user.id
-    })
-    .select()
+    .insert(input)
+    .select('*, categories(name, color)')
     .single()
 
   if (error) throw error
-
-  return data
+  return data as TransactionWithCategory
 }
 ```
 
-## 12.2. Listar movimentações
+## 12.2. Listar movimentações (com filtros e paginação)
 
 typescript
 
 ```
-export async function getTransactions() {
-  const { data, error } = await supabase
-    .from('transactions')
-    .select(`
-      *,
-      categories (
-        name,
-        color
-      )
-    `)
-    .order('date', { ascending: false })
+let query = supabase
+  .from('transactions')
+  .select('*, categories(name, color)', { count: 'exact' })
 
-  if (error) throw error
+if (filters.search) query = query.ilike('description', `%${filters.search}%`)
+if (filters.type) query = query.eq('type', filters.type)
+if (filters.categoryId) query = query.eq('category_id', filters.categoryId)
+if (filters.startDate) query = query.gte('date', filters.startDate)
+if (filters.endDate) query = query.lte('date', filters.endDate)
 
-  return data
-}
+const { data, count, error } = await query
+  .order(filters.sortBy, { ascending: filters.ascending })
+  .range(from, to)
 ```
 
 ## 12.3. Editar movimentação
@@ -848,31 +628,20 @@ export async function getTransactions() {
 typescript
 
 ```
-export async function updateTransaction(
-  id: string,
-  input: Partial<{
-    description: string
-    amount: number
-    category_id: string | null
-    type: 'income' | 'expense'
-    date: string
-  }>
-) {
+export async function updateTransaction(id: string, input: Partial<TransactionInput>) {
   const { data, error } = await supabase
     .from('transactions')
-    .update({
-      ...input,
-      updated_at: new Date().toISOString()
-    })
+    .update(input) // updated_at é preenchido pelo trigger
     .eq('id', id)
-    .select()
+    .select('*, categories(name, color)')
     .single()
 
   if (error) throw error
-
-  return data
+  return data as TransactionWithCategory
 }
 ```
+
+Ao mudar `type`, o formulário envia também o novo `category_id` (ou `null`).
 
 ## 12.4. Excluir movimentação
 
@@ -880,89 +649,47 @@ typescript
 
 ```
 export async function deleteTransaction(id: string) {
-  const { error } = await supabase
-    .from('transactions')
-    .delete()
-    .eq('id', id)
-
+  const { error } = await supabase.from('transactions').delete().eq('id', id)
   if (error) throw error
 }
 ```
 
-As políticas RLS deverão proteger todas as operações. O frontend também deverá validar os campos antes de enviar os dados.
-
 # 13. REGRAS DE NEGÓCIO E CÁLCULOS
 
-## 13.1. Saldo financeiro
+## 13.1. Precisão decimal
 
-Fórmula:
+Valores chegam como `number` (de `numeric(12,2)`). Somas no frontend são feitas em **centavos inteiros** (`toCents`/`fromCents` em `src/utils/currency.ts`), nunca somando floats. A entrada do usuário é interpretada por `parseCurrencyInput` (aceita `1.234,56`, `R$ 50`, `1234.56`) e exibida com `formatCurrency` (BRL).
 
-text
+## 13.2. Totais: no banco (RPC)
 
-```
-Saldo = Total de Receitas - Total de Despesas
-```
+A API do Supabase limita as respostas a 1000 linhas. Por isso, os totais do dashboard, dos relatórios e dos orçamentos são calculados no PostgreSQL:
 
-Arquivo: `src/utils/calculations.ts`
+|Função|Retorno|Uso|
+|---|---|---|
+|`get_financial_summary(p_start, p_end)`|receitas, despesas, saldo, quantidade|Cards do dashboard e relatórios|
+|`get_monthly_totals(p_start, p_end)`|receitas e despesas por mês (inclui meses zerados)|Barras e evolução do saldo|
+|`get_totals_by_category(p_type, p_start, p_end)`|total por categoria ("Sem categoria" incluída)|Pizza e relatórios|
+|`get_budget_status(p_month)`|limite, gasto e disponível por orçamento|Página de orçamentos|
 
-typescript
+Datas são inclusivas; `null` em `p_start`/`p_end` significa sem limite. Exemplo de chamada: `supabase.rpc('get_financial_summary', { p_start, p_end }).single()`.
 
-```
-import type { Transaction } from '../types'
+`calculateFinancialSummary` (em `utils/calculations.ts`) continua disponível para somar listas já carregadas.
 
-export function calculateFinancialSummary(
-  transactions: Transaction[]
-) {
-  const income = transactions
-    .filter(item => item.type === 'income')
-    .reduce((total, item) => total + item.amount, 0)
-
-  const expenses = transactions
-    .filter(item => item.type === 'expense')
-    .reduce((total, item) => total + item.amount, 0)
-
-  return {
-    income,
-    expenses,
-    balance: income - expenses
-  }
-}
-```
-
-Para aplicações financeiras com maior exigência de precisão, utilizar cálculos em centavos inteiros ou biblioteca de decimal, evitando erros de ponto flutuante.
-
-## 13.2. Formatação de moeda
-
-Arquivo: `src/utils/currency.ts`
-
-typescript
-
-```
-export function formatCurrency(value: number) {
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-  }).format(value)
-}
-```
-
-## 13.3. Orçamento disponível
+## 13.3. Saldo, orçamento e metas
 
 text
 
 ```
-Disponível = Limite do Orçamento - Total de Despesas
+Saldo      = Total de Receitas − Total de Despesas
+Disponível = Limite do Orçamento − Despesas da categoria no mês (pode ser negativo)
+Progresso  = (Valor Acumulado / Valor Desejado) × 100
 ```
 
-## 13.4. Progresso da meta
+`calculateGoalProgress` retorna o `percent` real e um `displayPercent` limitado a 0–100 para as barras de progresso.
 
-text
+## 13.4. Datas
 
-```
-Progresso = (Valor Acumulado / Valor Desejado) * 100
-```
-
-O percentual deverá ser limitado visualmente a 100%, sem perder o valor real acumulado.
+Datas do banco são strings `yyyy-MM-dd`. Sempre interpretar com `parseISO` / helpers de `src/utils/date.ts`: `new Date('2026-11-01')` é UTC e aparece como o dia anterior no Brasil. Usar `monthStartISO()` para `budgets.month`.
 
 # 14. GRÁFICOS DINÂMICOS
 
@@ -998,7 +725,7 @@ Tipo: gráfico de linha.
 
 Apresentará a evolução do saldo ao longo dos meses.
 
-Os gráficos deverão receber dados provenientes do banco de dados, respeitando os filtros aplicados pelo usuário.
+Os gráficos deverão receber dados provenientes do banco de dados, respeitando os filtros aplicados pelo usuário. Os dados vêm das funções RPC da seção 13.2 (`get_totals_by_category` para a pizza, `get_monthly_totals` para barras e linha). A evolução do saldo parte do saldo anterior ao período (`get_financial_summary(null, dia anterior ao início)`) e acumula mês a mês em centavos.
 
 # 15. INTERFACE E EXPERIÊNCIA DO USUÁRIO
 
@@ -1080,14 +807,18 @@ O usuário poderá gerar relatórios contendo:
 - Despesas por categoria.
 - Histórico de movimentações.
 
-Formatos de exportação:
+Formatos de exportação (`src/utils/export.ts`):
 
-- CSV.
-- PDF.
+- **CSV:** gerado no navegador com BOM UTF-8 e separador `;`, para abrir corretamente no Excel em português. Os lançamentos são buscados em páginas (`.range`) até o fim, sem esbarrar no limite de 1000 linhas.
+- **PDF:** `jspdf` + `jspdf-autotable`, com cabeçalho (período e totais) e tabela de lançamentos. A biblioteca é carregada sob demanda (`import()`) para não aumentar o bundle inicial.
 
 Os arquivos deverão respeitar os filtros e os dados pertencentes ao usuário autenticado.
 
 # 18. TESTES
+
+## 18.0. Testes automatizados
+
+`npm test` roda o Vitest sobre `src/utils/*.test.ts` (moeda, cálculos em centavos e datas). Novas regras de negócio em `utils/` devem vir com testes.
 
 ## 18.1. Testes funcionais
 
@@ -1132,19 +863,11 @@ Os arquivos deverão respeitar os filtros e os dados pertencentes ao usuário au
 
 ## 19.1. GitHub
 
-Criar um repositório para armazenar o código.
+O repositório git local já existe (branch `main`, um commit por etapa). Para publicar:
 
 bash
 
 ```
-git init
-
-git add .
-
-git commit -m "feat: initial project structure"
-
-git branch -M main
-
 git remote add origin URL_DO_REPOSITORIO
 
 git push -u origin main
@@ -1154,40 +877,33 @@ git push -u origin main
 
 1. Acessar [https://vercel.com/](https://vercel.com/)
 2. Conectar a conta do GitHub.
-3. Importar o repositório.
-4. Configurar as variáveis de ambiente.
-5. Realizar o deploy.
+3. Importar o repositório (framework: Vite).
+4. Configurar as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+5. Realizar o deploy. O `vercel.json` redireciona todas as rotas para `index.html`, para que recarregar `/lancamentos` não dê 404.
 6. Testar a aplicação publicada.
 
 ## 19.3. Supabase
 
 1. Criar projeto.
-2. Configurar o banco PostgreSQL.
-3. Executar as migrações SQL.
-4. Configurar autenticação.
-5. Habilitar RLS.
-6. Criar as políticas de acesso.
-7. Configurar as variáveis de ambiente.
+2. Executar `001_initial_schema.sql` e depois `002_aggregations_and_hardening.sql` no SQL Editor (RLS e políticas já estão nos scripts).
+3. Em **Authentication → URL Configuration**: definir o *Site URL* (domínio do Vercel) e adicionar em *Redirect URLs* o domínio de produção e `http://localhost:5173/**` (necessário para confirmação de e-mail e recuperação de senha).
+4. Decidir se a confirmação de e-mail fica ligada (padrão). Ligada, o cadastro mostra "verifique seu e-mail" antes do primeiro login.
+5. Copiar a URL e a chave pública para o `.env` e para o Vercel.
 
 # 20. ETAPAS DE DESENVOLVIMENTO
 
-|Etapa|Atividade|Prioridade|
+O projeto é construído em etapas revisadas; cada etapa termina com build, lint e testes passando e vira um commit.
+
+|Etapa|Atividade|Status|
 |---|---|---|
-|1|Configuração do ambiente|Alta|
-|2|Configuração do Supabase|Alta|
-|3|Modelagem do banco|Alta|
-|4|Autenticação|Alta|
-|5|Layout principal|Alta|
-|6|CRUD de categorias|Alta|
-|7|CRUD de movimentações|Alta|
-|8|Dashboard|Alta|
-|9|Gráficos|Alta|
-|10|Filtros|Média|
-|11|Relatórios|Média|
-|12|Orçamentos|Média|
-|13|Metas financeiras|Média|
-|14|Exportação|Média|
-|15|Testes e publicação|Alta|
+|1|Ambiente (Vite, Tailwind, Supabase client), schema do banco (001), tipos e utils|Concluída|
+|1.5|Ajustes de base: git, migração 002 (RPCs de totais, orçamento só em despesa, metas protegidas, `user_id` default), `vercel.json`, Vitest, documentação|Concluída|
+|2|Autenticação (cadastro, login, logout, recuperação de senha, rotas protegidas) + layout (sidebar, navegação mobile, toasts, perfil)|Próxima|
+|3|CRUD de categorias e de lançamentos, com filtros, ordenação e paginação na consulta|Pendente|
+|4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Pendente|
+|5|Relatórios + exportação CSV/PDF|Pendente|
+|6|Orçamentos e metas financeiras|Pendente|
+|7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Pendente|
 
 # 21. CRITÉRIOS DE CONCLUSÃO
 
@@ -1235,6 +951,6 @@ A combinação de React, TypeScript, Supabase e PostgreSQL permite construir uma
 
 **Descrição sugerida:** Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação, operações CRUD, dashboard interativo, relatórios e gráficos dinâmicos.
 
-**Status inicial:** Planejamento e especificação técnica.
+**Status:** Etapas 1 e 1.5 concluídas (estrutura, banco de dados, utils testados).
 
-**Próximo passo:** Implementação da estrutura inicial, banco de dados e autenticação.
+**Próximo passo:** Etapa 2, autenticação e layout principal.

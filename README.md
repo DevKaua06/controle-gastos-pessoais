@@ -12,8 +12,9 @@ Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação
    npm install
    ```
 
-2. Crie um projeto no [Supabase](https://supabase.com/) e execute o conteúdo de
-   `supabase/migrations/001_initial_schema.sql` no SQL Editor.
+2. Crie um projeto no [Supabase](https://supabase.com/) e execute no SQL Editor, nesta ordem:
+   - `supabase/migrations/001_initial_schema.sql`
+   - `supabase/migrations/002_aggregations_and_hardening.sql`
 
 3. Copie `.env.example` para `.env` e preencha com a URL e a chave pública (anon) do projeto.
 
@@ -30,6 +31,7 @@ Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Checagem de tipos + build de produção |
 | `npm run lint` | Lint do código |
+| `npm test` | Testes automatizados (Vitest) |
 | `npm run preview` | Pré-visualiza o build |
 
 ## Segurança
