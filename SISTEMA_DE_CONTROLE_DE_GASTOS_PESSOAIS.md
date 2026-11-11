@@ -713,6 +713,16 @@ Datas do banco são strings `yyyy-MM-dd`. Sempre interpretar com `parseISO` / he
 
 A biblioteca Recharts será responsável pela visualização dos dados.
 
+## 14.0. Dashboard implementado (`src/pages/Dashboard.tsx`)
+
+- Mês em foco com navegação ‹ mês › (mês na URL, `?mes=yyyy-MM`; o mês atual não aparece na URL).
+- Cards de receitas, despesas e saldo do mês, com variação em relação ao mês anterior. Os rodapés mostram a média mensal dos últimos 6 meses e o saldo acumulado.
+- Rosca de despesas por categoria (5 maiores, demais em "Outras"), com lista de nomes, percentuais e valores; cada linha abre os lançamentos daquela categoria no mês.
+- Barras de receitas x despesas dos últimos 6 meses. O gráfico também é o seletor de mês: o mês escolhido fica em cor plena e clicar numa barra ou no rótulo navega até ele.
+- Evolução do saldo acumulado (área) e os 5 últimos lançamentos do mês.
+- Cores das séries de receita e despesa nos gráficos (`--color-chart-income` #22c55e e `--color-chart-expense` #b91c1c) foram validadas para daltonismo; o par verde/vermelho do texto não passava. Cada gráfico tem tabela equivalente para leitores de tela.
+- Recharts é carregado só quando o Dashboard abre (páginas carregadas sob demanda e bibliotecas em arquivos separados no build).
+
 ## 14.1. Gráfico de despesas por categoria
 
 Tipo: gráfico de pizza.
@@ -926,7 +936,7 @@ O projeto é construído em etapas revisadas; cada etapa termina com build, lint
 |1.5|Ajustes de base: git, migração 002 (RPCs de totais, orçamento só em despesa, metas protegidas, `user_id` default), `vercel.json`, Vitest, documentação|Concluída|
 |2|Autenticação (cadastro, login, logout, recuperação de senha, rotas protegidas) + layout (sidebar, navegação mobile, toasts, perfil)|Concluída|
 |3|CRUD de categorias e de lançamentos, com filtros, ordenação e paginação na consulta|Concluída|
-|4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Pendente|
+|4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Concluída|
 |5|Relatórios + exportação CSV/PDF|Pendente|
 |6|Orçamentos e metas financeiras|Pendente|
 |7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Pendente|
@@ -977,6 +987,6 @@ A combinação de React, TypeScript, Supabase e PostgreSQL permite construir uma
 
 **Descrição sugerida:** Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação, operações CRUD, dashboard interativo, relatórios e gráficos dinâmicos.
 
-**Status:** Etapas 1 a 3 concluídas (estrutura, banco de dados, autenticação, layout, categorias e lançamentos).
+**Status:** Etapas 1 a 4 concluídas (estrutura, banco de dados, autenticação, layout, categorias, lançamentos e dashboard).
 
-**Próximo passo:** Etapa 4, dashboard e gráficos.
+**Próximo passo:** Etapa 5, relatórios e exportação.

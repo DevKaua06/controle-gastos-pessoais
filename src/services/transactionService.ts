@@ -43,6 +43,24 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
   return { items: data as TransactionWithCategory[], total: count ?? 0 }
 }
 
+/** Os `limit` lançamentos mais recentes de um período (Dashboard). */
+export async function listRecentTransactions(
+  start: string,
+  end: string,
+  limit = 5,
+): Promise<TransactionWithCategory[]> {
+  const { data, error } = await supabase
+    .from('transactions')
+    .select(SELECT_WITH_CATEGORY)
+    .gte('date', start)
+    .lte('date', end)
+    .order('date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data as TransactionWithCategory[]
+}
+
 export async function createTransaction(input: TransactionInput): Promise<TransactionWithCategory> {
   const { data, error } = await supabase
     .from('transactions')

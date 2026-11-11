@@ -1,7 +1,9 @@
 import {
+  addMonths,
   endOfMonth,
   endOfYear,
   format,
+  isSameMonth,
   isValid,
   parseISO,
   startOfMonth,
@@ -47,6 +49,27 @@ export function monthStartISO(date: Date = new Date()): string {
 
 export function monthEndISO(date: Date = new Date()): string {
   return toISODate(endOfMonth(date))
+}
+
+/** Mês no formato da URL do Dashboard (`yyyy-MM`). */
+export function toMonthParam(date: Date): string {
+  return format(date, 'yyyy-MM')
+}
+
+/** Lê `yyyy-MM`; valor inválido ou ausente vira o mês atual. */
+export function parseMonthParam(value: string | null, today: Date = new Date()): Date {
+  if (value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return parseISO(`${value}-01`)
+  return startOfMonth(today)
+}
+
+/** true quando `date` cai no mês corrente. */
+export function isCurrentMonth(date: Date, today: Date = new Date()): boolean {
+  return isSameMonth(date, today)
+}
+
+/** Primeiro dia do mês deslocado em `amount` meses (negativo volta). */
+export function shiftMonth(date: Date, amount: number): Date {
+  return startOfMonth(addMonths(date, amount))
 }
 
 /** true quando o texto é uma data `yyyy-MM-dd` válida. */

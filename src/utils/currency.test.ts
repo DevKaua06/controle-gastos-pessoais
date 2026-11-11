@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatAmountInput,
   formatCurrency,
+  formatCurrencyCompact,
   fromCents,
   parseCurrencyInput,
   toCents,
@@ -18,6 +19,13 @@ describe('formatCurrency', () => {
 
   it('formata valores negativos', () => {
     expect(normalizeSpaces(formatCurrency(-50))).toBe('-R$ 50,00')
+  })
+})
+
+describe('formatCurrencyCompact', () => {
+  it('abrevia milhares para eixos de gráfico', () => {
+    expect(normalizeSpaces(formatCurrencyCompact(5200))).toBe('R$ 5,2 mil')
+    expect(normalizeSpaces(formatCurrencyCompact(0))).toBe('R$ 0')
   })
 })
 

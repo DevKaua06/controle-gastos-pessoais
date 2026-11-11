@@ -19,6 +19,12 @@
   --color-content: #1e293b;
   --color-muted: #64748b;
   --color-line: #e2e8f0;
+  /* Séries dos gráficos: verde mais claro e vermelho mais escuro que os de
+     texto, para separar por luminosidade e não só por matiz (daltonismo).
+     Validado com o script da skill dataviz: ΔE 20,4 (deuteranopia). */
+  --color-chart-income: #22c55e;
+  --color-chart-expense: #b91c1c;
+  --color-chart-balance: #2563eb;
   --color-line-strong: #cbd5e1;
 
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);

@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-10T00:00:00Z",
+  "title": "Design System: Controle de Gastos Pessoais",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Azul Ação", "canonical": "#2563eb", "tonalRamp": ["#172554", "#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "primary-hover": { "role": "primary", "displayName": "Azul Pressionado", "canonical": "#1d4ed8", "tonalRamp": ["#172554", "#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "primary-soft": { "role": "primary", "displayName": "Azul Névoa", "canonical": "#eff4ff", "tonalRamp": ["#172554", "#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff4ff"] },
+      "income": { "role": "secondary", "displayName": "Verde Receita", "canonical": "#16a34a", "tonalRamp": ["#052e16", "#14532d", "#15803d", "#16a34a", "#22c55e", "#86efac", "#dcfce7", "#ecfdf3"] },
+      "income-strong": { "role": "secondary", "displayName": "Verde Receita Forte", "canonical": "#15803d", "tonalRamp": ["#052e16", "#14532d", "#15803d", "#16a34a", "#22c55e", "#86efac", "#dcfce7", "#ecfdf3"] },
+      "income-soft": { "role": "secondary", "displayName": "Verde Lavado", "canonical": "#ecfdf3", "tonalRamp": ["#052e16", "#14532d", "#15803d", "#16a34a", "#22c55e", "#86efac", "#dcfce7", "#ecfdf3"] },
+      "expense": { "role": "secondary", "displayName": "Vermelho Despesa", "canonical": "#dc2626", "tonalRamp": ["#450a0a", "#7f1d1d", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fee2e2", "#fef2f2"] },
+      "expense-strong": { "role": "secondary", "displayName": "Vermelho Despesa Forte", "canonical": "#b91c1c", "tonalRamp": ["#450a0a", "#7f1d1d", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fee2e2", "#fef2f2"] },
+      "expense-soft": { "role": "secondary", "displayName": "Rosa Lavado", "canonical": "#fef2f2", "tonalRamp": ["#450a0a", "#7f1d1d", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fee2e2", "#fef2f2"] },
+      "chart-income": { "role": "tertiary", "displayName": "Verde Série", "canonical": "#22c55e", "tonalRamp": ["#052e16", "#14532d", "#15803d", "#16a34a", "#22c55e", "#86efac", "#dcfce7", "#f0fdf4"] },
+      "chart-expense": { "role": "tertiary", "displayName": "Carmim Série", "canonical": "#b91c1c", "tonalRamp": ["#450a0a", "#7f1d1d", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fee2e2", "#fef2f2"] },
+      "chart-balance": { "role": "tertiary", "displayName": "Azul Série", "canonical": "#2563eb", "tonalRamp": ["#172554", "#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "category-other": { "role": "tertiary", "displayName": "Cinza Outras", "canonical": "#94a3b8", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"] },
+      "sidebar": { "role": "neutral", "displayName": "Marinho Noturno", "canonical": "#0f172a", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"] },
+      "content": { "role": "neutral", "displayName": "Ardósia Tinta", "canonical": "#1e293b", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"] },
+      "muted": { "role": "neutral", "displayName": "Ardósia Média", "canonical": "#64748b", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"] },
+      "line": { "role": "neutral", "displayName": "Linha Fina", "canonical": "#e2e8f0", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0"] },
+      "line-strong": { "role": "neutral", "displayName": "Linha Firme", "canonical": "#cbd5e1", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0"] },
+      "background": { "role": "neutral", "displayName": "Névoa Clara", "canonical": "#f8fafc", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f8fafc"] },
+      "surface": { "role": "neutral", "displayName": "Branco Papel", "canonical": "#ffffff", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#e2e8f0", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Valor de cada indicador do mês (Receitas, Despesas, Saldo), sempre via <Money> com algarismos tabulares." },
+      "headline": { "displayName": "Headline", "purpose": "Mês em foco no seletor ‹ mês › (1.25rem no celular, 1.5rem a partir de sm) e título das telas de autenticação." },
+      "title": { "displayName": "Title", "purpose": "Título de painel, de estado vazio e de estado de erro." },
+      "title-lg": { "displayName": "Title Large", "purpose": "Título da página no cabeçalho e título de modal." },
+      "body": { "displayName": "Body", "purpose": "Todo texto de interface: campos, botões, linhas de lista, parágrafos curtos." },
+      "label": { "displayName": "Label", "purpose": "Legendas auxiliares, chips de mês, mensagens de campo; maiúsculas com tracking 0.025em só em cabeçalhos de coluna e de grupos de dia." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04)", "purpose": "Cartões, painéis, lista e tabela de lançamentos, botão primário, opção selecionada do controle segmentado." },
+      { "name": "float", "value": "0 8px 24px -6px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06)", "purpose": "Camadas por cima do conteúdo: modal, aviso (toast), tooltip de gráfico." }
+    ],
+    "motion": [
+      { "name": "sheet-in", "value": "220ms cubic-bezier(0.16, 1, 0.3, 1); translateY(16px) + opacity 0 → 0 + 1", "purpose": "Entrada do modal (folha no celular, caixa no desktop)." },
+      { "name": "toast-in", "value": "220ms cubic-bezier(0.16, 1, 0.3, 1); translateY(8px) scale(0.98) + opacity 0 → repouso", "purpose": "Entrada dos avisos." },
+      { "name": "fade-in", "value": "160ms ease-out", "purpose": "Véu (::backdrop) atrás do modal." },
+      { "name": "state-transition", "value": "150ms (padrão transition-colors / duration-150)", "purpose": "Hover e seleção de botões, campos, linhas, controle segmentado; opacidade 60% do Dashboard enquanto recarrega." },
+      { "name": "reduced-motion", "value": "@media (prefers-reduced-motion: reduce) → animation/transition 1ms", "purpose": "Anula todo movimento para quem pede." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "category-breakdown-container", "value": "@container 26rem" },
+      { "name": "pointer-fine", "value": "(pointer: fine)" },
+      { "name": "pointer-coarse", "value": "(pointer: coarse)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da tela ou do modal.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Novo lançamento</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; font: 500 0.875rem/1.25rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; border: 0; cursor: pointer; transition: background-color 150ms, border-color 150ms, color 150ms; } .ds-btn:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; } .ds-btn-primary { background: var(--color-primary, #2563eb); color: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04); } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--color-primary-hover, #1d4ed8); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação alternativa: cancelar, tentar novamente, ver categorias.",
+      "html": "<button class=\"ds-btn-secondary\">Cancelar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; font: 500 0.875rem/1.25rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--color-surface, #fff); color: var(--color-content, #1e293b); border: 1px solid var(--color-line, #e2e8f0); cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-btn-secondary:hover { border-color: var(--color-line-strong, #cbd5e1); background: var(--color-background, #f8fafc); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Ghost Button",
+      "kind": "button",
+      "refersTo": "button-danger-ghost",
+      "description": "Ação destrutiva secundária, como excluir dentro de um formulário.",
+      "html": "<button class=\"ds-btn-danger-ghost\">Excluir</button>",
+      "css": ".ds-btn-danger-ghost { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: transparent; font: 500 0.875rem/1.25rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--color-expense, #dc2626); cursor: pointer; transition: background-color 150ms, color 150ms; } .ds-btn-danger-ghost:hover { background: var(--color-expense-soft, #fef2f2); color: var(--color-expense-strong, #b91c1c); } .ds-btn-danger-ghost:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com rótulo acima, prefixo opcional e mensagem de erro abaixo.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-valor\">Valor</label><div class=\"ds-field-wrap\"><span class=\"ds-field-lead\">R$</span><input id=\"ds-valor\" class=\"ds-field-input\" placeholder=\"0,00\"></div></div>",
+      "css": ".ds-field { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; max-width: 280px; } .ds-field-label { display: block; margin-bottom: 6px; font-size: 0.875rem; font-weight: 500; color: var(--color-content, #1e293b); } .ds-field-wrap { position: relative; } .ds-field-lead { position: absolute; top: 0; bottom: 0; left: 12px; display: flex; align-items: center; font-size: 0.875rem; color: var(--color-muted, #64748b); pointer-events: none; } .ds-field-input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 12px 0 36px; border-radius: 8px; border: 1px solid var(--color-line, #e2e8f0); background: var(--color-surface, #fff); color: var(--color-content, #1e293b); font-size: 0.875rem; transition: border-color 150ms; } .ds-field-input::placeholder { color: var(--color-muted, #64748b); } .ds-field-input:hover { border-color: var(--color-line-strong, #cbd5e1); } .ds-field-input:focus { outline: 2px solid var(--color-primary, #2563eb); outline-offset: -1px; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Menu lateral azul-marinho; item ativo em azul primário.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/></svg>Dashboard</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13\"/><path d=\"M8 12h13\"/><path d=\"M8 18h13\"/><path d=\"M3 6h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 18h.01\"/></svg>Lançamentos</a></nav>",
+      "css": ".ds-nav { width: 240px; padding: 16px 12px; background: var(--color-sidebar, #0f172a); color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; color: inherit; text-decoration: none; transition: background-color 150ms, color 150ms; } .ds-nav-item:hover { background: rgb(255 255 255 / 0.05); color: #fff; } .ds-nav-item:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; } .ds-nav-active, .ds-nav-active:hover { background: var(--color-primary, #2563eb); color: #fff; }"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Indicador do mês com valor via <Money> e variação vs. mês anterior.",
+      "html": "<div class=\"ds-stat\"><p class=\"ds-stat-label\">Despesas</p><p class=\"ds-stat-value\"><span class=\"ds-money-expense\">− R$ 3.482,90</span></p><p class=\"ds-stat-delta\"><span class=\"ds-delta-good\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 7 10 10\"/><path d=\"M17 7v10H7\"/></svg>−12%</span> <span class=\"ds-delta-ref\">vs. outubro</span></p></div>",
+      "css": ".ds-stat { max-width: 300px; padding: 20px; border-radius: 16px; border: 1px solid var(--color-line, #e2e8f0); background: var(--color-surface, #fff); box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-stat-label { margin: 0; font-size: 0.875rem; font-weight: 500; color: var(--color-muted, #64748b); } .ds-stat-value { margin: 8px 0 0; font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.025em; } .ds-money-expense { color: var(--color-expense-strong, #b91c1c); font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-stat-delta { margin: 8px 0 0; font-size: 0.875rem; } .ds-delta-good { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--color-income-strong, #15803d); font-variant-numeric: tabular-nums; } .ds-delta-ref { color: var(--color-muted, #64748b); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment-option-selected",
+      "description": "Opções exclusivas em trilho cinza; selecionada vira superfície branca.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Tipo\"><button class=\"ds-seg-opt ds-seg-on-expense\" role=\"radio\" aria-checked=\"true\">Despesa</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">Receita</button></div>",
+      "css": ".ds-seg { display: inline-flex; padding: 4px; border-radius: 8px; background: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-seg-opt { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font-size: 0.875rem; font-weight: 500; color: var(--color-muted, #64748b); cursor: pointer; transition: background-color 150ms, color 150ms, box-shadow 150ms; } .ds-seg-opt:hover { color: var(--color-content, #1e293b); } .ds-seg-opt:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; } .ds-seg-opt[aria-checked=\"true\"] { background: var(--color-surface, #fff); color: var(--color-content, #1e293b); box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04); } .ds-seg-on-expense[aria-checked=\"true\"] { color: var(--color-expense-strong, #b91c1c); }"
+    },
+    {
+      "name": "Transaction Row",
+      "kind": "custom",
+      "refersTo": "category-tile",
+      "description": "Linha de lançamento: ladrilho tingido pela cor da categoria, descrição, data e <Money> com sinal.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-tile\" style=\"--cat:#f97316\">A</span><span class=\"ds-row-main\"><span class=\"ds-row-title\">Mercado da semana</span><span class=\"ds-row-meta\">08/11/2026 · Alimentação</span></span><span class=\"ds-row-amount\">− R$ 286,40</span></div>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 12px; max-width: 420px; padding: 10px 8px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; border-bottom: 1px solid var(--color-line, #e2e8f0); transition: background-color 150ms; } .ds-row:hover { background: var(--color-background, #f8fafc); } .ds-tile { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px; font-size: 0.875rem; font-weight: 600; background: color-mix(in oklab, var(--cat) 14%, white); color: color-mix(in oklab, var(--cat) 62%, #0f172a); } .ds-row-main { display: flex; flex-direction: column; flex: 1; min-width: 0; } .ds-row-title { font-size: 0.875rem; font-weight: 500; color: var(--color-content, #1e293b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-row-meta { font-size: 0.75rem; color: var(--color-muted, #64748b); font-variant-numeric: tabular-nums; } .ds-row-amount { font-size: 0.875rem; font-weight: 600; color: var(--color-expense-strong, #b91c1c); font-variant-numeric: tabular-nums; white-space: nowrap; }"
+    },
+    {
+      "name": "Month Picker Chart",
+      "kind": "custom",
+      "refersTo": "month-chip-selected",
+      "description": "Assinatura do Dashboard: barras de 6 meses que também escolhem o mês; selecionado pleno, demais a 35%.",
+      "html": "<div class=\"ds-mchart\"><div class=\"ds-mbars\"><div class=\"ds-mcol\"><i style=\"height:60%\" class=\"ds-in\"></i><i style=\"height:45%\" class=\"ds-ex\"></i></div><div class=\"ds-mcol\"><i style=\"height:70%\" class=\"ds-in\"></i><i style=\"height:55%\" class=\"ds-ex\"></i></div><div class=\"ds-mcol ds-msel\"><i style=\"height:80%\" class=\"ds-in\"></i><i style=\"height:62%\" class=\"ds-ex\"></i></div></div><div class=\"ds-mchips\"><button class=\"ds-mchip\">set</button><button class=\"ds-mchip\">out</button><button class=\"ds-mchip\" aria-current=\"date\">nov</button></div></div>",
+      "css": ".ds-mchart { max-width: 320px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-mbars { display: flex; align-items: flex-end; gap: 4px; height: 120px; border-bottom: 1px solid var(--color-line, #e2e8f0); } .ds-mcol { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; opacity: 0.35; } .ds-msel { opacity: 1; } .ds-mcol i { display: block; width: 20px; border-radius: 4px 4px 0 0; } .ds-in { background: var(--color-chart-income, #22c55e); } .ds-ex { background: var(--color-chart-expense, #b91c1c); } .ds-mchips { display: flex; gap: 4px; margin-top: 4px; } .ds-mchip { flex: 1; min-height: 40px; border: 0; border-radius: 6px; background: transparent; font-size: 0.75rem; font-weight: 500; color: var(--color-muted, #64748b); cursor: pointer; transition: background-color 150ms, color 150ms; } .ds-mchip:hover { background: var(--color-background, #f8fafc); color: var(--color-content, #1e293b); } .ds-mchip:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; } .ds-mchip[aria-current=\"date\"] { background: var(--color-primary-soft, #eff4ff); color: var(--color-primary, #2563eb); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Extrato Bem Organizado",
+    "overview": "O sistema é um extrato bancário passado a limpo: um shell azul-marinho fixo emoldura um chão cinza-claro onde cartões brancos, de cantos suaves e sombra quase imperceptível, carregam números. A densidade é de ferramenta de uso diário, não de vitrine: texto em 14px, controles de 40px, colunas que alinham porque os algarismos são tabulares. A personalidade vem da exatidão, não do ornamento.\n\nA cor trabalha com papéis rígidos. Azul é ação, seleção e foco; verde e vermelho são receita e despesa, sempre acompanhados de sinal (+/−), ícone ou rótulo; cada categoria fala com a própria cor, escolhida pelo usuário. Fora disso, a interface é cinza-ardósia. Nos gráficos, as cores de série são um par próprio, separado por luminosidade, para continuar legível com daltonismo.\n\nO movimento é curto (150–220ms) e só acompanha mudança de estado: folhas que sobem, avisos que entram, opacidade que baixa durante o recarregamento. `prefers-reduced-motion` reduz tudo a 1ms.",
+    "keyCharacteristics": [
+      "Shell azul-marinho (sidebar) + chão cinza-claro + cartões brancos com borda fina.",
+      "Dinheiro sempre por `<Money>`: algarismos tabulares, sinal + ou −, zero neutro.",
+      "Azul primário reservado a ação, item ativo, mês selecionado, foco e marca.",
+      "Identidade da categoria = a cor dela (bolinha, ladrilho tingido, fatia da rosca).",
+      "Fonte do sistema em toda parte, hierarquia por peso 600 e tamanho, sem segunda família.",
+      "Gráficos que também são controles: o gráfico de 6 meses é o seletor de mês."
+    ],
+    "rules": [
+      { "name": "The Sign-Not-Just-Color Rule", "body": "Receita e despesa nunca dependem só da cor: todo valor tipado leva sinal + ou −, toda variação leva seta, todo gráfico tem legenda ou tabela para leitor de tela.", "section": "colors" },
+      { "name": "The Zero Is Neutral Rule", "body": "Um valor zero não tem sinal nem cor de receita/despesa, mesmo quando tipado.", "section": "colors" },
+      { "name": "The Two Greens Rule", "body": "Texto usa os tons `-strong`; gráficos usam os tons `chart-*`. O par income/expense lado a lado como séries é proibido (ΔE 5,0 em deuteranopia).", "section": "colors" },
+      { "name": "The Blue Means Act Rule", "body": "Na interface, o azul primário marca ação, seleção, foco e a marca (quadrado do logo, avatar, ícones do painel de marca). Como série de gráfico aparece só no saldo (chart-balance). Texto corrido, títulos e valores ficam em ardósia.", "section": "colors" },
+      { "name": "The Tabular Money Rule", "body": "Todo número que pode ser comparado (valores, datas, percentuais, contagens, paginação) usa algarismos tabulares, para que colunas e cartões alinhem.", "section": "typography" },
+      { "name": "The One Family Rule", "body": "Não há fonte de título separada. Destaque é peso 600 e tamanho, nunca outra família.", "section": "typography" },
+      { "name": "The Flat Card Rule", "body": "Cartões são separados do chão pela borda line e pelo branco, não pela sombra. A sombra card é quase invisível de propósito; a float é exclusiva do que está por cima.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** passe todo valor de dinheiro por `<Money>`, com sinal +/− e algarismos tabulares.",
+      "**Do** use income-strong (#15803d) e expense-strong (#b91c1c) para valores em texto, e chart-income/chart-expense para séries de gráfico.",
+      "**Do** mostre a categoria pela cor dela: bolinha de 10px, ladrilho tingido com `color-mix` ou fatia da rosca.",
+      "**Do** dê a todo gráfico uma tabela `sr-only` equivalente e um tooltip em que a cor fica só na amostra.",
+      "**Do** esconda ações de linha atrás de hover apenas com `pointer-fine`, e mantenha-as visíveis em toque.",
+      "**Do** mantenha o movimento entre 150ms e 220ms, atrelado a mudança de estado, e deixe `prefers-reduced-motion` anulá-lo.",
+      "**Do** use 8px de canto em controles e 16px em cartões, borda line e sombra card.",
+      "**Do** troque de estrutura nas quebras certas: sidebar em `md`, tabela de lançamentos em `lg`, modal centralizado em `sm`."
+    ],
+    "donts": [
+      "**Don't** diferencie receita e despesa só pela cor.",
+      "**Don't** pinte zero de verde ou vermelho, nem lhe dê sinal.",
+      "**Don't** use o par income (#16a34a) / expense (#dc2626) como séries vizinhas de gráfico (ΔE 5,0 em deuteranopia).",
+      "**Don't** use o azul primário em texto corrido, títulos ou valores monetários; fora da marca e do saldo nos gráficos, ele é só ação, seleção e foco.",
+      "**Don't** use a sombra float em cartões em repouso, nem eleve cartões no hover.",
+      "**Don't** introduza uma segunda família tipográfica.",
+      "**Don't** pinte o texto de tooltips ou legendas com a cor da série."
+    ]
+  }
+}

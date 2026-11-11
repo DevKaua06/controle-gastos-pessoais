@@ -1,18 +1,23 @@
+import { lazy } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { PublicRoute } from './components/PublicRoute'
-import Categories from './pages/Categories'
-import ComingSoon from './pages/ComingSoon'
-import Dashboard from './pages/Dashboard'
 import ForgotPassword from './pages/ForgotPassword'
 import Login from './pages/Login'
-import NotFound from './pages/NotFound'
-import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ResetPassword from './pages/ResetPassword'
-import Transactions from './pages/Transactions'
 import { RESET_PASSWORD_PATH } from './services/authService'
+
+// Telas de acesso entram no pacote inicial (primeira tela de quem chega).
+// As páginas internas são baixadas sob demanda; o AppLayout mostra um
+// esqueleto enquanto carregam (Suspense em volta do <Outlet>).
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Transactions = lazy(() => import('./pages/Transactions'))
+const Categories = lazy(() => import('./pages/Categories'))
+const Profile = lazy(() => import('./pages/Profile'))
+const ComingSoon = lazy(() => import('./pages/ComingSoon'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 const router = createBrowserRouter([
   {

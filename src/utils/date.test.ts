@@ -7,8 +7,27 @@ import {
   isISODate,
   monthEndISO,
   monthStartISO,
+  parseMonthParam,
+  shiftMonth,
   toISODate,
+  toMonthParam,
 } from './date'
+
+describe('parâmetro de mês', () => {
+  const today = new Date(2026, 10, 10)
+
+  it('lê yyyy-MM e cai no mês atual quando inválido', () => {
+    expect(toISODate(parseMonthParam('2026-03', today))).toBe('2026-03-01')
+    expect(toISODate(parseMonthParam('2026-13', today))).toBe('2026-11-01')
+    expect(toISODate(parseMonthParam(null, today))).toBe('2026-11-01')
+  })
+
+  it('formata e desloca meses atravessando o ano', () => {
+    expect(toMonthParam(new Date(2026, 0, 31))).toBe('2026-01')
+    expect(toISODate(shiftMonth(new Date(2026, 0, 31), -1))).toBe('2025-12-01')
+    expect(toISODate(shiftMonth(new Date(2026, 10, 1), -5))).toBe('2026-06-01')
+  })
+})
 
 describe('isISODate', () => {
   it('aceita só datas yyyy-MM-dd reais', () => {

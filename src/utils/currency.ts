@@ -17,6 +17,18 @@ export function formatAmountInput(value: number): string {
   return plainAmount.format(value)
 }
 
+const compactBrl = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+
+/** Valor curto para eixos de gráfico (ex.: "R$ 5,2 mil"). */
+export function formatCurrencyCompact(value: number): string {
+  return compactBrl.format(value)
+}
+
 /** Maior valor aceito por `numeric(12,2)`. */
 export const MAX_AMOUNT = 9_999_999_999.99
 

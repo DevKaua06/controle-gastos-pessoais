@@ -14,14 +14,18 @@ interface MoneyProps {
  */
 export function Money({ value, type, className = '' }: MoneyProps) {
   const formatted = formatCurrency(Math.abs(value))
-  const sign = type === 'income' ? '+' : type === 'expense' ? '−' : value < 0 ? '−' : ''
+  // Zero é neutro: sem sinal e sem cor de receita/despesa.
+  const typed = value === 0 ? undefined : type
+  const sign = typed === 'income' ? '+' : typed === 'expense' ? '−' : value < 0 ? '−' : ''
   const color =
-    type === 'income' ? 'text-income-strong' : type === 'expense' ? 'text-expense-strong' : ''
+    typed === 'income' ? 'text-income-strong' : typed === 'expense' ? 'text-expense-strong' : ''
 
   return (
     <span className={`tabular-nums whitespace-nowrap ${color} ${className}`}>
       {sign && <span aria-hidden>{sign} </span>}
-      <span className="sr-only">{type === 'income' ? 'Receita de ' : type === 'expense' ? 'Despesa de ' : value < 0 ? 'menos ' : ''}</span>
+      <span className="sr-only">
+        {typed === 'income' ? 'Receita de ' : typed === 'expense' ? 'Despesa de ' : value < 0 ? 'menos ' : ''}
+      </span>
       {formatted}
     </span>
   )
