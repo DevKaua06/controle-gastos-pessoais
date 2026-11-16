@@ -1,5 +1,6 @@
 import { subDays } from 'date-fns'
 import {
+  getBudgetStatus,
   getFinancialSummary,
   getMonthlyTotals,
   getTotalsByCategory,
@@ -20,7 +21,7 @@ async function loadDashboard(month: Date) {
   const beforeTrend = toISODate(subDays(trendStart, 1))
 
   // Tudo em paralelo; cada total vem somado do banco (RPC).
-  const [summary, previousSummary, accumulated, opening, monthly, categories, recent] =
+  const [summary, previousSummary, accumulated, opening, monthly, categories, recent, budgets] =
     await Promise.all([
       getFinancialSummary(start, end),
       getFinancialSummary(monthStartISO(previous), monthEndISO(previous)),
@@ -29,6 +30,7 @@ async function loadDashboard(month: Date) {
       getMonthlyTotals(toISODate(trendStart), end),
       getTotalsByCategory('expense', start, end),
       listRecentTransactions(start, end, 5),
+      getBudgetStatus(start),
     ])
 
   return {
@@ -42,6 +44,8 @@ async function loadDashboard(month: Date) {
     balanceSeries: buildBalanceSeries(opening.balance, monthly),
     categories,
     recent,
+    /** Orçamentos do mês (para o aviso de limites). */
+    budgets,
   }
 }
 

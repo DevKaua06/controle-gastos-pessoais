@@ -277,6 +277,8 @@ Exemplo:
 |Transporte|R$ 400|R$ 250|R$ 150|
 |Lazer|R$ 300|R$ 350|-R$ 50|
 
+**Implementação (`src/pages/Budgets.tsx`):** tabela por mês (`?mes=yyyy-MM`) com Categoria, Limite, Gasto, Restante e Situação. A situação é escrita num selo ("Dentro do limite", "Atenção" a partir de 80% do limite, "Estourou R$ X" acima de 100%), e a barra do gasto usa a mesma cor (azul, âmbar ou vermelho, validadas para daltonismo). Os estourados aparecem primeiro, e há linha de total. "Copiar de {mês anterior}" cria de uma vez os limites que existiam no mês anterior, mantendo os que já existem. As categorias de despesa sem orçamento aparecem abaixo, com "Definir limite". O Dashboard mostra um aviso com os orçamentos estourados ou perto do limite do mês.
+
 ## 4.7. Metas financeiras
 
 Permitir criar objetivos financeiros.
@@ -287,6 +289,8 @@ Exemplo:
 - Valor desejado: R$ 10.000.
 - Valor acumulado: R$ 3.500.
 - Progresso: 35%.
+
+**Implementação (`src/pages/Goals.tsx`):** abas "Em andamento" e "Concluídas"; cada meta é um cartão com anel de progresso (o número mostra o percentual real), "R$ guardado de R$ desejado" e o ritmo ("Guarde R$ X/mês até {prazo}", "Faltam R$ X", "Prazo vencido" ou "Meta atingida"). Aporte e retirada são registrados em `financial_records`, e o banco atualiza o valor guardado; uma retirada maior que o saldo é recusada. O histórico de cada meta abre só quando pedido.
 
 # 5. ARQUITETURA DO SISTEMA
 
@@ -947,7 +951,7 @@ O projeto é construído em etapas revisadas; cada etapa termina com build, lint
 |3|CRUD de categorias e de lançamentos, com filtros, ordenação e paginação na consulta|Concluída|
 |4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Concluída|
 |5|Relatórios + exportação CSV/PDF|Concluída|
-|6|Orçamentos e metas financeiras|Pendente|
+|6|Orçamentos e metas financeiras|Concluída|
 |7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Pendente|
 
 # 21. CRITÉRIOS DE CONCLUSÃO
@@ -996,6 +1000,6 @@ A combinação de React, TypeScript, Supabase e PostgreSQL permite construir uma
 
 **Descrição sugerida:** Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação, operações CRUD, dashboard interativo, relatórios e gráficos dinâmicos.
 
-**Status:** Etapas 1 a 5 concluídas (estrutura, banco de dados, autenticação, layout, categorias, lançamentos, dashboard, relatórios e exportação).
+**Status:** Etapas 1 a 6 concluídas: todos os módulos (autenticação, lançamentos, categorias, dashboard, relatórios com exportação, orçamentos e metas).
 
-**Próximo passo:** Etapa 6, orçamentos e metas.
+**Próximo passo:** Etapa 7, testes e publicação.

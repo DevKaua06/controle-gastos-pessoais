@@ -1,6 +1,7 @@
 import { ArrowRight, Plus, Sparkles, Tags } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BalanceChart } from '../components/dashboard/BalanceChart'
+import { BudgetAlert } from '../components/dashboard/BudgetAlert'
 import { CategoryBreakdown } from '../components/dashboard/CategoryBreakdown'
 import { MonthlyChart } from '../components/dashboard/MonthlyChart'
 import { MonthNavigator } from '../components/dashboard/MonthNavigator'
@@ -135,6 +136,10 @@ export default function Dashboard() {
     const categoryCount = data.categories.length
     body = (
       <div className={`space-y-5 transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
+        <BudgetAlert
+          budgets={data.budgets}
+          href={isCurrentMonth(month) ? '/orcamentos' : `/orcamentos?mes=${toMonthParam(month)}`}
+        />
         <div className="grid gap-4 lg:grid-cols-3">
           <StatCard
             label="Receitas"

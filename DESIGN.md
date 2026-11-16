@@ -217,7 +217,7 @@ Uma paleta ardósia neutra com um único acento azul e um par semântico verde/v
 
 **The Two Greens Rule.** Texto usa os tons `-strong`; gráficos usam os tons `chart-*`. O par income/expense lado a lado como séries é proibido (ΔE 5,0 em deuteranopia).
 
-**The Blue Means Act Rule.** Na interface, o azul primário marca ação, seleção, foco e a marca (quadrado do logo, avatar, ícones do painel de marca). Como série de gráfico aparece só no saldo (chart-balance). Texto corrido, títulos e valores ficam em ardósia.
+**The Blue Means Act Rule.** Na interface, o azul primário marca ação, seleção, foco e a marca (quadrado do logo, avatar, ícones do painel de marca). Como série de gráfico aparece só no saldo (chart-balance). Texto corrido, títulos e valores ficam em ardósia. **Exceção nomeada:** em barras de progresso de status (orçamentos e anel das metas) o azul significa "dentro do limite / em andamento", porque o trio azul / âmbar (`warning` #f59e0b) / vermelho (`chart-expense`) foi validado para daltonismo (ΔE 26,6 em deuteranopia); o par verde/vermelho não passaria. A palavra do selo ("Dentro do limite") continua em verde, e a cor nunca é a única informação.
 
 ## Typography
 
@@ -324,6 +324,12 @@ A tabela mês a mês é o próprio gráfico: dentro das células de receitas e d
 
 ### PDF exportado
 O PDF repete a tela (totais + comparação mensal) em A4 com Helvetica: faixa de cabeçalho sidebar com a marca em caixa alta e o título "Relatório · período", linha muted com nome e data de geração, tabela de totais e a tabela comparativa com cabeçalho sidebar, linhas alternadas background, barras finas sob as células de valor, mês escolhido em negrito sobre primary-soft e numeração de página. Fontes padrão do PDF não têm "−", então o sinal vira hífen e "sem comparação" vira travessão ("—").
+
+### Tabela de orçamento e selo de situação
+Cinco colunas rotuladas: Categoria, Limite, Gasto (valor + barra de 6px), Restante e Situação. Restante em income-strong quando sobra, neutro em zero e "− R$ X" em expense-strong quando estoura; o rótulo é sempre "Restante", sem trocar para "Excedeu" (evita negativa dupla). O selo diz a situação em palavras, com ícone: "Dentro do limite" (income-soft/strong), "Atenção" a partir de 80% do limite, inclusive exatamente no limite (warning-soft/strong), "Estourou R$ X" acima do limite (expense-soft/strong). A barra usa azul / warning / chart-expense. Estourados primeiro. Abaixo de `lg`, um cartão por orçamento com os mesmos rótulos. O aviso do Dashboard usa a mesma regra e a mesma ordem.
+
+### Cartão de meta com anel
+Cartão flat com nome, prazo ("Prazo: jun/2027" ou "Sem prazo"), "R$ guardado de R$ desejado", uma frase de ritmo ("Guarde R$ X/mês até …", "Faltam R$ X", "Prazo vencido" em expense-strong, "Meta atingida" em income-strong) e um anel de 88px (traço de 8px, primary; income-strong quando concluída) com o percentual real no centro, o arco limitado a 100%. Ações: Aporte (primária, some quando concluída), Retirar (secundária) e Histórico (ghost, abre modal). Abas "Em andamento / Concluídas" mostram uma seção de cada vez.
 
 ### Avisos (toast)
 Cartão surface de até 24rem, 12px de canto, sombra float, ícone de 20px na cor do tipo (income, expense ou primary) e botão de fechar. No topo no celular, no canto inferior direito a partir de `sm`; entram com toast-in (220ms) e saem após 4,5s.

@@ -15,9 +15,10 @@ import { RESET_PASSWORD_PATH } from './services/authService'
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Transactions = lazy(() => import('./pages/Transactions'))
 const Categories = lazy(() => import('./pages/Categories'))
+const Budgets = lazy(() => import('./pages/Budgets'))
+const Goals = lazy(() => import('./pages/Goals'))
 const Reports = lazy(() => import('./pages/Reports'))
 const Profile = lazy(() => import('./pages/Profile'))
-const ComingSoon = lazy(() => import('./pages/ComingSoon'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 const router = createBrowserRouter([
@@ -43,8 +44,8 @@ const router = createBrowserRouter([
           { path: '/lancamentos', element: <Transactions /> },
           { path: '/categorias', element: <Categories /> },
           { path: '/relatorios', element: <Reports /> },
-          { path: '/orcamentos', element: <ComingSoon feature="Orçamentos" /> },
-          { path: '/metas', element: <ComingSoon feature="Metas" /> },
+          { path: '/orcamentos', element: <Budgets /> },
+          { path: '/metas', element: <Goals /> },
           { path: '/perfil', element: <Profile /> },
           { path: '*', element: <NotFound /> },
         ],

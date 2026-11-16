@@ -16,6 +16,11 @@
   --color-expense: #dc2626;
   --color-expense-strong: #b91c1c;
   --color-expense-soft: #fef2f2;
+  /* Atenção (orçamento a partir de 80%): barra #f59e0b, texto #b45309.
+     Validado com o par azul/vermelho das barras: ΔE 26,6 (deuteranopia). */
+  --color-warning: #f59e0b;
+  --color-warning-strong: #b45309;
+  --color-warning-soft: #fffbeb;
   --color-content: #1e293b;
   --color-muted: #64748b;
   --color-line: #e2e8f0;
