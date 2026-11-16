@@ -952,7 +952,7 @@ O projeto é construído em etapas revisadas; cada etapa termina com build, lint
 |4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Concluída|
 |5|Relatórios + exportação CSV/PDF|Concluída|
 |6|Orçamentos e metas financeiras|Concluída|
-|7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Pendente|
+|7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Testes concluídos (docs/TESTES.md); publicação em andamento|
 
 # 21. CRITÉRIOS DE CONCLUSÃO
 
@@ -1002,4 +1002,4 @@ A combinação de React, TypeScript, Supabase e PostgreSQL permite construir uma
 
 **Status:** Etapas 1 a 6 concluídas: todos os módulos (autenticação, lançamentos, categorias, dashboard, relatórios com exportação, orçamentos e metas).
 
-**Próximo passo:** Etapa 7, testes e publicação.
+**Próximo passo:** publicar no GitHub e no Vercel e configurar as URLs do Supabase Auth.
