@@ -850,6 +850,15 @@ Formatos de exportação (`src/utils/export.ts`):
 
 Os arquivos deverão respeitar os filtros e os dados pertencentes ao usuário autenticado.
 
+## 17.1. Implementação (`src/pages/Reports.tsx`)
+
+- **Período:** Mensal (navegação mês a mês), Anual (ano a ano) ou Personalizado (data inicial e final). Fica na URL: `?modo=mensal&mes=2026-11`, `?modo=anual&ano=2026`, `?modo=personalizado&de=…&ate=…`.
+- **Totais:** receitas, despesas, saldo e quantidade de lançamentos do período (RPC `get_financial_summary`).
+- **Comparação mensal:** tabela com receitas, despesas, saldo e variação das despesas em relação ao mês anterior, com barras finas na mesma escala dentro das células. No modo mensal, mostra o mês escolhido em destaque e os 5 anteriores, e o rodapé é a média; nos demais, o rodapé é o total. Meses sem lançamentos ficam esmaecidos e sem variação. Cada mês abre os lançamentos dele.
+- **Categorias:** despesas e receitas por categoria, com participação e barra proporcional.
+- **PDF:** totais e comparação mensal, idênticos à tela (escolha do usuário), com cabeçalho, data de geração e numeração de páginas.
+- **CSV:** todos os lançamentos do período (data, descrição, categoria, tipo e valor com sinal), em páginas de 1000 até o fim, com proteção contra injeção de fórmulas.
+
 # 18. TESTES
 
 ## 18.0. Testes automatizados
@@ -937,7 +946,7 @@ O projeto é construído em etapas revisadas; cada etapa termina com build, lint
 |2|Autenticação (cadastro, login, logout, recuperação de senha, rotas protegidas) + layout (sidebar, navegação mobile, toasts, perfil)|Concluída|
 |3|CRUD de categorias e de lançamentos, com filtros, ordenação e paginação na consulta|Concluída|
 |4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Concluída|
-|5|Relatórios + exportação CSV/PDF|Pendente|
+|5|Relatórios + exportação CSV/PDF|Concluída|
 |6|Orçamentos e metas financeiras|Pendente|
 |7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Pendente|
 
@@ -987,6 +996,6 @@ A combinação de React, TypeScript, Supabase e PostgreSQL permite construir uma
 
 **Descrição sugerida:** Sistema web Full Stack para gerenciamento financeiro pessoal, com autenticação, operações CRUD, dashboard interativo, relatórios e gráficos dinâmicos.
 
-**Status:** Etapas 1 a 4 concluídas (estrutura, banco de dados, autenticação, layout, categorias, lançamentos e dashboard).
+**Status:** Etapas 1 a 5 concluídas (estrutura, banco de dados, autenticação, layout, categorias, lançamentos, dashboard, relatórios e exportação).
 
-**Próximo passo:** Etapa 5, relatórios e exportação.
+**Próximo passo:** Etapa 6, orçamentos e metas.

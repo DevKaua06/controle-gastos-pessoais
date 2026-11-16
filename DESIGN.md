@@ -319,6 +319,12 @@ Grade só horizontal em line, eixos sem traço com rótulos muted de 12px e valo
 ### Seletor de 6 meses (assinatura)
 O gráfico de barras receitas x despesas também é o seletor de mês do Dashboard. As barras do mês selecionado ficam em opacidade plena e as demais a 35%; clicar numa barra ou no chip de mês sob ela navega até aquele mês (o mês vai para a URL). Os chips ficam alinhados à faixa de cada mês e garantem o mesmo gesto pelo teclado, com `aria-current="date"` no selecionado.
 
+### Tabela comparativa com barras (Relatórios)
+A tabela mês a mês é o próprio gráfico: dentro das células de receitas e despesas, abaixo do valor, uma barra de 6px (trilho slate-100, preenchimento chart-income / chart-expense) na mesma escala do período inteiro, crescendo da esquerda. O mês escolhido é a linha com fundo primary-soft e nome em primary (`aria-current="date"`); meses sem lançamentos ficam em muted, sem barras, sem variação ("—") e sem link. A variação das despesas segue a Sign-Not-Just-Color Rule (seta + sinal; subir é expense-strong, cair é income-strong). Rodapé em `line-strong`: "Total do período" ou, no modo mensal, "Média de 6 meses". Abaixo de `lg` a tabela vira um cartão por mês com o mesmo par de barras.
+
+### PDF exportado
+O PDF repete a tela (totais + comparação mensal) em A4 com Helvetica: faixa de cabeçalho sidebar com a marca em caixa alta e o título "Relatório · período", linha muted com nome e data de geração, tabela de totais e a tabela comparativa com cabeçalho sidebar, linhas alternadas background, barras finas sob as células de valor, mês escolhido em negrito sobre primary-soft e numeração de página. Fontes padrão do PDF não têm "−", então o sinal vira hífen e "sem comparação" vira travessão ("—").
+
 ### Avisos (toast)
 Cartão surface de até 24rem, 12px de canto, sombra float, ícone de 20px na cor do tipo (income, expense ou primary) e botão de fechar. No topo no celular, no canto inferior direito a partir de `sm`; entram com toast-in (220ms) e saem após 4,5s.
 

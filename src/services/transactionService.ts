@@ -43,6 +43,33 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
   return { items: data as TransactionWithCategory[], total: count ?? 0 }
 }
 
+const EXPORT_PAGE_SIZE = 1000
+
+/**
+ * Todos os lançamentos de um período, em ordem cronológica (exportação CSV).
+ * A API devolve no máximo 1000 linhas por resposta, então busca em páginas
+ * até acabar.
+ */
+export async function listAllTransactionsInRange(
+  start: string,
+  end: string,
+): Promise<TransactionWithCategory[]> {
+  const all: TransactionWithCategory[] = []
+  for (let from = 0; ; from += EXPORT_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('transactions')
+      .select(SELECT_WITH_CATEGORY)
+      .gte('date', start)
+      .lte('date', end)
+      .order('date', { ascending: true })
+      .order('created_at', { ascending: true })
+      .range(from, from + EXPORT_PAGE_SIZE - 1)
+    if (error) throw error
+    all.push(...(data as TransactionWithCategory[]))
+    if (data.length < EXPORT_PAGE_SIZE) return all
+  }
+}
+
 /** Os `limit` lançamentos mais recentes de um período (Dashboard). */
 export async function listRecentTransactions(
   start: string,
