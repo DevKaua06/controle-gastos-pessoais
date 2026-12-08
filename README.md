@@ -2,7 +2,7 @@
 
 Aplicação web full stack de finanças pessoais: registre receitas e despesas, organize por categorias, acompanhe o mês no dashboard, exporte relatórios em CSV e PDF, defina orçamentos por categoria e guarde dinheiro para metas.
 
-**🔗 Acesse:** [URL_DO_VERCEL](URL_DO_VERCEL)
+**🔗 Acesse:** [controle-gastos-pessoais-kappa.vercel.app](https://controle-gastos-pessoais-kappa.vercel.app)
 
 **Conta de demonstração** (já com 3 meses de dados de exemplo):
 
