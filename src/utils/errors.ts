@@ -3,6 +3,9 @@
  * mensagens em português para exibir ao usuário.
  */
 
+export const DEMO_READ_ONLY_MESSAGE =
+  'Esta é a conta de demonstração: dá para explorar tudo, mas as alterações não são salvas. Crie sua conta para testar à vontade.'
+
 const AUTH_MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
   email_not_confirmed: 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.',
@@ -26,6 +29,8 @@ const POSTGRES_MESSAGES: Record<string, string> = {
   '23514': 'Os dados informados não são válidos.',
   '42501': 'Você não tem permissão para esta operação.',
   PGRST116: 'Registro não encontrado.',
+  // Erro próprio da migração 003 (conta de demonstração somente leitura).
+  DM001: DEMO_READ_ONLY_MESSAGE,
 }
 
 const DEFAULT_MESSAGE = 'Ocorreu um erro inesperado. Tente novamente.'

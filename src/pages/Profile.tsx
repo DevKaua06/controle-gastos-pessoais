@@ -134,7 +134,7 @@ function PasswordForm() {
 }
 
 export default function Profile() {
-  const { profile } = useAuth()
+  const { profile, readOnlyDemo } = useAuth()
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -143,7 +143,13 @@ export default function Profile() {
         <ProfileForm key={profile?.id ?? 'carregando'} />
       </Card>
       <Card title="Segurança" description="Altere a senha usada para entrar na sua conta.">
-        <PasswordForm />
+        {readOnlyDemo ? (
+          <p className="rounded-xl bg-background p-4 text-sm text-muted">
+            A senha da conta de demonstração é compartilhada e não pode ser alterada.
+          </p>
+        ) : (
+          <PasswordForm />
+        )}
       </Card>
     </div>
   )

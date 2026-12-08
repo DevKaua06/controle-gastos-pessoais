@@ -867,46 +867,48 @@ Os arquivos deverão respeitar os filtros e os dados pertencentes ao usuário au
 
 ## 18.0. Testes automatizados
 
-`npm test` roda o Vitest sobre `src/utils/*.test.ts` (moeda, cálculos em centavos e datas). Novas regras de negócio em `utils/` devem vir com testes.
+`npm test` roda o Vitest sobre `src/utils/*.test.ts`: moeda, cálculos em centavos, datas, filtros, dashboard, relatórios, CSV, orçamentos, metas, mensagens de erro, validação e configuração do Supabase. Novas regras de negócio em `utils/` devem vir com testes.
+
+Resultado da etapa 7 (todos os itens abaixo, com o detalhe de cada teste): [docs/TESTES.md](docs/TESTES.md).
 
 ## 18.1. Testes funcionais
 
-- [ ] Cadastro de usuário.
-- [ ] Login.
-- [ ] Logout.
-- [ ] Cadastro de receita.
-- [ ] Cadastro de despesa.
-- [ ] Edição de movimentação.
-- [ ] Exclusão de movimentação.
-- [ ] Cadastro de categoria.
-- [ ] Edição de categoria.
-- [ ] Exclusão de categoria.
-- [ ] Cálculo correto do saldo.
-- [ ] Atualização dos gráficos.
-- [ ] Aplicação de filtros.
-- [ ] Cadastro de orçamento.
-- [ ] Cadastro de meta.
-- [ ] Exportação de relatórios.
+- [x] Cadastro de usuário.
+- [x] Login.
+- [x] Logout.
+- [x] Cadastro de receita.
+- [x] Cadastro de despesa.
+- [x] Edição de movimentação.
+- [x] Exclusão de movimentação.
+- [x] Cadastro de categoria.
+- [x] Edição de categoria.
+- [x] Exclusão de categoria.
+- [x] Cálculo correto do saldo.
+- [x] Atualização dos gráficos.
+- [x] Aplicação de filtros.
+- [x] Cadastro de orçamento.
+- [x] Cadastro de meta.
+- [x] Exportação de relatórios.
 
 ## 18.2. Testes de segurança
 
-- [ ] Usuário não acessa registros de outro usuário.
-- [ ] Usuário não altera registros de outro usuário.
-- [ ] Usuário não exclui registros de outro usuário.
-- [ ] Rotas privadas exigem autenticação.
-- [ ] RLS está habilitado em todas as tabelas.
-- [ ] Chaves administrativas não são expostas.
-- [ ] Categorias e metas são vinculadas ao proprietário correto.
+- [x] Usuário não acessa registros de outro usuário.
+- [x] Usuário não altera registros de outro usuário.
+- [x] Usuário não exclui registros de outro usuário.
+- [x] Rotas privadas exigem autenticação.
+- [x] RLS está habilitado em todas as tabelas.
+- [x] Chaves administrativas não são expostas.
+- [x] Categorias e metas são vinculadas ao proprietário correto.
 
 ## 18.3. Testes de interface
 
-- [ ] Layout desktop.
-- [ ] Layout mobile.
-- [ ] Estados de carregamento.
-- [ ] Mensagens de erro.
-- [ ] Mensagens de sucesso.
-- [ ] Formulários com validação.
-- [ ] Confirmação de exclusão.
+- [x] Layout desktop.
+- [x] Layout mobile.
+- [x] Estados de carregamento.
+- [x] Mensagens de erro.
+- [x] Mensagens de sucesso.
+- [x] Formulários com validação.
+- [x] Confirmação de exclusão.
 
 # 19. PUBLICAÇÃO DO PROJETO
 

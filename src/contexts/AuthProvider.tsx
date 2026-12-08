@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { openedFromRecoveryLink } from '../services/authService'
-import { getProfile } from '../services/profileService'
+import { getProfile, isReadOnlyDemo } from '../services/profileService'
 import { supabase } from '../services/supabase'
 import type { Profile } from '../types'
 import { AuthContext, type AuthContextValue } from './AuthContext'
@@ -31,8 +31,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Mesmo esquema do perfil: vale só para a conta que o carregou.
+  const [demoFlag, setDemoFlag] = useState<{ userId: string; readOnly: boolean } | null>(null)
+
   const userId = session?.user.id
   const profile = loadedProfile && loadedProfile.id === userId ? loadedProfile : null
+  const readOnlyDemo = demoFlag !== null && demoFlag.userId === userId && demoFlag.readOnly
 
   useEffect(() => {
     if (!userId) return
@@ -43,6 +47,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         // Sem perfil o app continua funcionando; o nome cai no e-mail.
+      })
+    isReadOnlyDemo()
+      .then((readOnly) => {
+        if (active) setDemoFlag({ userId, readOnly })
+      })
+      .catch(() => {
+        // Sem a informação, o banco continua recusando as alterações da demo.
       })
     return () => {
       active = false
@@ -58,10 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       loading,
       passwordRecovery,
+      readOnlyDemo,
       finishPasswordRecovery,
       setProfile: setLoadedProfile,
     }),
-    [session, profile, loading, passwordRecovery, finishPasswordRecovery],
+    [session, profile, loading, passwordRecovery, readOnlyDemo, finishPasswordRecovery],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

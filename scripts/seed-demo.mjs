@@ -3,6 +3,10 @@
 // Uso (na raiz do projeto, com o .env preenchido):
 //   DEMO_EMAIL=demo@... DEMO_PASSWORD=... node scripts/seed-demo.mjs
 //
+// A conta demo é protegida contra alterações (migração 003). Antes de rodar,
+// libere no SQL Editor: update public.demo_accounts set read_only = false;
+// e depois proteja de novo: update public.demo_accounts set read_only = true;
+//
 // Usa só a chave pública e o login da própria conta demo: o RLS garante que
 // o script só enxerga e apaga os dados dessa conta. As categorias padrão são
 // mantidas (criadas pelo banco no cadastro).

@@ -10,6 +10,8 @@ export interface AuthContextValue {
   loading: boolean
   /** true quando o usuário entrou por um link de recuperação de senha. */
   passwordRecovery: boolean
+  /** true na conta de demonstração pública: o banco recusa qualquer alteração. */
+  readOnlyDemo: boolean
   finishPasswordRecovery: () => void
   setProfile: (profile: Profile) => void
 }

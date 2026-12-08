@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Skeleton } from '../ui/Skeleton'
+import { DemoBanner } from './DemoBanner'
 import { Header } from './Header'
 import { MobileNav } from './MobileNav'
 import { findNavItem } from './navItems'
@@ -42,6 +43,7 @@ export function AppLayout() {
 
       <div className="md:pl-64">
         <Header title={title} onOpenMenu={() => setMenuOpen(true)} />
+        <DemoBanner />
         <main className="mx-auto w-full max-w-6xl p-4 sm:p-6">
           <Suspense fallback={<PageSkeleton />}>
             <Outlet />

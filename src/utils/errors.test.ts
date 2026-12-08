@@ -14,6 +14,11 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage({ code: '42501' })).toBe('Você não tem permissão para esta operação.')
   })
 
+  it('explica a recusa da conta de demonstração (DM001)', () => {
+    expect(getErrorMessage({ code: 'DM001', message: 'Conta de demonstração: somente leitura.' }))
+      .toMatch(/conta de demonstração/)
+  })
+
   it('reconhece falha de rede', () => {
     expect(getErrorMessage(new TypeError('Failed to fetch')))
       .toBe('Sem conexão com o servidor. Verifique sua internet.')
