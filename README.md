@@ -8,7 +8,7 @@ Aplicação web full stack de finanças pessoais: registre receitas e despesas, 
 
 | E-mail | Senha |
 |---|---|
-| `demo@controle-gastos.dev` | `SENHA_DA_DEMO` |
+| `demo@controle-gastos.dev` | `Demo2026gastos` |
 
 Ou crie sua própria conta: o cadastro é instantâneo e já vem com 14 categorias prontas.
 
