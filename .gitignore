@@ -32,3 +32,6 @@ dist-ssr
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/questions/
+
+# Anotações locais
+docs/senha-demo.txt
