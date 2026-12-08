@@ -952,7 +952,7 @@ O projeto é construído em etapas revisadas; cada etapa termina com build, lint
 |4|Dashboard: cards e gráficos (pizza, barras, evolução do saldo) via RPC|Concluída|
 |5|Relatórios + exportação CSV/PDF|Concluída|
 |6|Orçamentos e metas financeiras|Concluída|
-|7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Testes concluídos (docs/TESTES.md); publicação em andamento|
+|7|Testes (checklists da seção 18, RLS com duas contas) e publicação (GitHub, Vercel, URLs do Supabase Auth)|Concluída — publicada em https://controle-gastos-pessoais-kappa.vercel.app|
 
 # 21. CRITÉRIOS DE CONCLUSÃO
 
